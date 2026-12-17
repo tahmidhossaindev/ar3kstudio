@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Carousel3D from '../components/Carousel3D';
+import SocialIcons from '../components/SocialIcons';
 import { PROJECTS, STUDIO_INFO } from '../data/portfolio';
 
 export default function HomePage() {
@@ -20,6 +21,19 @@ export default function HomePage() {
     <main className="relative w-full h-screen overflow-hidden bg-transparent text-[#FFFFFF]">
       {/* Center 3D Ferris-Wheel Carousel with Circle-to-Carousel Zoom Entrance */}
       <Carousel3D projects={featuredProjects} replayKey={replayKey} />
+
+      {/* Mobile Left Vertical Social Icons below the category ruler */}
+      <div
+        className={`md:hidden fixed left-7 top-[61%] z-20 transition-opacity duration-700 ${
+          uiReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <SocialIcons
+          size={21}
+          className="flex flex-col items-center gap-5"
+          itemClassName="nav-bouncy text-white hover:text-[#FFBC48] p-1"
+        />
+      </div>
 
       {/* Fixed Bottom Editorial Bar */}
       <div

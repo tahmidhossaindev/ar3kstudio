@@ -83,7 +83,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="md:hidden nav-bouncy font-semibold tracking-[-0.01em] text-[#FFFFFF]"
+          className="md:hidden nav-bouncy text-base sm:text-lg font-semibold tracking-[-0.01em] text-[#FFFFFF] px-2 py-1"
           aria-expanded={menuOpen}
           aria-label="Toggle navigation menu"
         >
