@@ -71,7 +71,7 @@ export default function ContactPage() {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
       const formData = new FormData();
@@ -106,12 +106,12 @@ export default function ContactPage() {
       } else if (/activat/i.test(data?.message || '')) {
         setStatus('activation');
         setFeedback(
-          `One-time activation link sent to ${STUDIO_INFO.email}. Open your inbox (check Spam too) and click Activate Form, then send again.`
+          `FormSubmit needs a one-time activation for ${STUDIO_INFO.email}. Click "Send & activate via FormSubmit" below, then check your inbox.`
         );
       } else {
         setStatus('error');
         setFeedback(
-          data?.message || 'Unable to send right now. You can use direct email below.'
+          data?.message || 'Unable to send right now. Use direct activation or your mail app below.'
         );
       }
     } catch (err) {
@@ -119,13 +119,41 @@ export default function ContactPage() {
       if (err?.name === 'AbortError') {
         setStatus('activation');
         setFeedback(
-          `Request timed out waiting for the mail server. Check ${STUDIO_INFO.email} (including Spam) for a one-time FormSubmit activation link, or open your mail app below.`
+          `FormSubmit AJAX timed out (usually because ${STUDIO_INFO.email} hasn't been activated via a standard form POST yet). Click "Send & activate via FormSubmit" below or add your EmailJS keys in Vercel.`
         );
       } else {
         setStatus('error');
-        setFeedback('Could not reach the mail server. You can use direct email below.');
+        setFeedback('Could not reach FormSubmit AJAX. Try "Send & activate via FormSubmit" or your mail app below.');
       }
     }
+  };
+
+  const submitViaStandardPost = () => {
+    const tempForm = document.createElement('form');
+    tempForm.action = `https://formsubmit.co/${STUDIO_INFO.email}`;
+    tempForm.method = 'POST';
+    tempForm.target = '_blank';
+
+    const fields = {
+      name: form.name,
+      email: form.email,
+      category: form.sessionType,
+      message: form.message,
+      _subject: `[AR3K Studio] ${form.sessionType} inquiry from ${form.name}`,
+      _captcha: 'false',
+    };
+
+    Object.entries(fields).forEach(([key, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      tempForm.appendChild(input);
+    });
+
+    document.body.appendChild(tempForm);
+    tempForm.submit();
+    document.body.removeChild(tempForm);
   };
 
   return (
@@ -273,13 +301,22 @@ export default function ContactPage() {
                 {(status === 'activation' || status === 'error') && (
                   <div className="border-l-2 border-[#FFBC48] pl-4 py-1 text-xs space-y-2">
                     <p className="text-[#F5ECE2] leading-relaxed">{feedback}</p>
-                    <button
-                      type="button"
-                      onClick={openMailClientFallback}
-                      className="text-[#FFBC48] font-medium underline underline-offset-4 focus:outline-none"
-                    >
-                      Open mail app to send to {STUDIO_INFO.email} →
-                    </button>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={submitViaStandardPost}
+                        className="text-[#FFBC48] font-medium underline underline-offset-4 focus:outline-none"
+                      >
+                        Send &amp; activate via FormSubmit →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={openMailClientFallback}
+                        className="text-white/80 hover:text-white underline underline-offset-4 focus:outline-none"
+                      >
+                        Open mail app →
+                      </button>
+                    </div>
                   </div>
                 )}
 
