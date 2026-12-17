@@ -22,6 +22,9 @@ export default function ContactPage() {
   const [status, setStatus] = useState('idle');
   const [feedback, setFeedback] = useState('');
 
+  const web3FormsKey =
+    import.meta.env.VITE_WEB3FORMS_KEY ||
+    'c6c54997-44de-41a5-accf-b4b19b1c5f1e';
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
@@ -41,6 +44,42 @@ export default function ContactPage() {
     setStatus('sending');
     setFeedback('');
 
+    // 1. Web3Forms (1-key setup, reliable JSON API)
+    if (isConfigured(web3FormsKey)) {
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            subject: `[AR3K Studio] ${form.sessionType} inquiry from ${form.name}`,
+            from_name: form.name,
+            name: form.name,
+            email: form.email,
+            category: form.sessionType,
+            message: form.message,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.success) {
+          setStatus('sent');
+          setFeedback(`Delivered to ${STUDIO_INFO.email}.`);
+          return;
+        }
+        setStatus('error');
+        setFeedback(data?.message || 'Could not send via Web3Forms.');
+        return;
+      } catch {
+        setStatus('error');
+        setFeedback('Network error sending via Web3Forms.');
+        return;
+      }
+    }
+
+    // 2. EmailJS (when VITE_EMAILJS_* keys are set)
     if (
       isConfigured(serviceId) &&
       isConfigured(templateId) &&
@@ -65,95 +104,14 @@ export default function ContactPage() {
         return;
       } catch (err) {
         setStatus('error');
-        setFeedback(err?.text || 'Could not send message right now.');
+        setFeedback(err?.text || 'Could not send message via EmailJS.');
         return;
       }
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
-
-    try {
-      const formData = new FormData();
-      formData.append('name', form.name);
-      formData.append('email', form.email);
-      formData.append('category', form.sessionType);
-      formData.append('message', form.message);
-      formData.append(
-        '_subject',
-        `[AR3K Studio] ${form.sessionType} inquiry from ${form.name}`
-      );
-      formData.append('_captcha', 'false');
-
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${STUDIO_INFO.email}`,
-        {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-          },
-          body: formData,
-          signal: controller.signal,
-        }
-      );
-
-      clearTimeout(timeoutId);
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok && data?.success !== 'false') {
-        setStatus('sent');
-        setFeedback(`Delivered to ${STUDIO_INFO.email}.`);
-      } else if (/activat/i.test(data?.message || '')) {
-        setStatus('activation');
-        setFeedback(
-          `FormSubmit needs a one-time activation for ${STUDIO_INFO.email}. Click "Send & activate via FormSubmit" below, then check your inbox.`
-        );
-      } else {
-        setStatus('error');
-        setFeedback(
-          data?.message || 'Unable to send right now. Use direct activation or your mail app below.'
-        );
-      }
-    } catch (err) {
-      clearTimeout(timeoutId);
-      if (err?.name === 'AbortError') {
-        setStatus('activation');
-        setFeedback(
-          `FormSubmit AJAX timed out (usually because ${STUDIO_INFO.email} hasn't been activated via a standard form POST yet). Click "Send & activate via FormSubmit" below or add your EmailJS keys in Vercel.`
-        );
-      } else {
-        setStatus('error');
-        setFeedback('Could not reach FormSubmit AJAX. Try "Send & activate via FormSubmit" or your mail app below.');
-      }
-    }
-  };
-
-  const submitViaStandardPost = () => {
-    const tempForm = document.createElement('form');
-    tempForm.action = `https://formsubmit.co/${STUDIO_INFO.email}`;
-    tempForm.method = 'POST';
-    tempForm.target = '_blank';
-
-    const fields = {
-      name: form.name,
-      email: form.email,
-      category: form.sessionType,
-      message: form.message,
-      _subject: `[AR3K Studio] ${form.sessionType} inquiry from ${form.name}`,
-      _captcha: 'false',
-    };
-
-    Object.entries(fields).forEach(([key, value]) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = value;
-      tempForm.appendChild(input);
-    });
-
-    document.body.appendChild(tempForm);
-    tempForm.submit();
-    document.body.removeChild(tempForm);
+    // 3. Fallback when no key is configured yet
+    openMailClientFallback();
+    setStatus('idle');
   };
 
   return (
@@ -210,7 +168,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Right Open Editorial Booking Form (No SaaS Container Box) */}
+          {/* Right Open Editorial Booking Form */}
           <div className="lg:col-span-7">
             {status === 'sent' ? (
               <div className="border-t border-b border-white/15 py-10 space-y-4">
@@ -298,25 +256,16 @@ export default function ContactPage() {
                   />
                 </div>
 
-                {(status === 'activation' || status === 'error') && (
+                {status === 'error' && (
                   <div className="border-l-2 border-[#FFBC48] pl-4 py-1 text-xs space-y-2">
                     <p className="text-[#F5ECE2] leading-relaxed">{feedback}</p>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={submitViaStandardPost}
-                        className="text-[#FFBC48] font-medium underline underline-offset-4 focus:outline-none"
-                      >
-                        Send &amp; activate via FormSubmit →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={openMailClientFallback}
-                        className="text-white/80 hover:text-white underline underline-offset-4 focus:outline-none"
-                      >
-                        Open mail app →
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={openMailClientFallback}
+                      className="text-[#FFBC48] font-medium underline underline-offset-4 focus:outline-none"
+                    >
+                      Open mail app to send to {STUDIO_INFO.email} →
+                    </button>
                   </div>
                 )}
 
