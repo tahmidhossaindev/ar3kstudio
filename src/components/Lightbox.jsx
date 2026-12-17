@@ -54,7 +54,7 @@ export default function Lightbox({
     const timer = setInterval(() => {
       setSlideDir(1);
       onChangeIndex((prev) => (prev + 1) % items.length);
-    }, 3000);
+    }, 1500);
     return () => clearInterval(timer);
   }, [slideshowPlaying, items.length, onChangeIndex]);
 
