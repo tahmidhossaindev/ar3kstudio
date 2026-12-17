@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import Carousel3D from '../components/Carousel3D';
+import { PROJECTS, STUDIO_INFO } from '../data/portfolio';
+
+export default function HomePage() {
+  const location = useLocation();
+  const [uiReady, setUiReady] = useState(false);
+
+  const featuredProjects = PROJECTS.filter((p) => p.featured);
+  const replayKey = `${location.key}-${location.state?.replayCircle || ''}`;
+
+  useEffect(() => {
+    setUiReady(false);
+    const timer = setTimeout(() => setUiReady(true), 850);
+    return () => clearTimeout(timer);
+  }, [replayKey]);
+
+  return (
+    <main className="relative w-full h-screen overflow-hidden bg-transparent text-[#FFFFFF]">
+      {/* Center 3D Ferris-Wheel Carousel with Circle-to-Carousel Zoom Entrance */}
+      <Carousel3D projects={featuredProjects} replayKey={replayKey} />
+
+      {/* Fixed Bottom Editorial Bar */}
+      <div
+        className={`absolute bottom-4 left-5 md:left-8 right-5 md:right-8 z-20 flex items-center justify-between text-[12px] tracking-[-0.01em] text-[#C8B49E] pointer-events-none transition-opacity duration-700 ${
+          uiReady ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="hidden md:block">[ Scroll ]</div>
+        <div className="hidden md:block">{STUDIO_INFO.tagline}</div>
+        <div className="md:hidden font-medium text-white">
+          Designed By{' '}
+          <Link
+            to={STUDIO_INFO.creditUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="pointer-events-auto nav-bouncy text-[#FFBC48]"
+          >
+            {STUDIO_INFO.credit}
+          </Link>
+        </div>
+        <div>
+          <span className="hidden md:inline">
+            Designed By{' '}
+            <Link
+              to={STUDIO_INFO.creditUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="pointer-events-auto nav-bouncy text-[#DFCEBC] hover:text-[#FFBC48]"
+            >
+              {STUDIO_INFO.credit}
+            </Link>{' '}
+          </span>
+          © 2026
+        </div>
+      </div>
+    </main>
+  );
+}
