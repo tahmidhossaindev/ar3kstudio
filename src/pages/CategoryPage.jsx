@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Heart, Play, Share2 } from 'lucide-react';
+import { ArrowLeft, Heart, Play, Share2 } from 'lucide-react';
 import Footer from '../components/Footer';
 import Lightbox from '../components/Lightbox';
 import MediaFrame from '../components/MediaFrame';
@@ -70,10 +70,17 @@ export default function CategoryPage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-transparent text-[#DFCEBC]">
-      <main className="pt-22 md:pt-26 pb-14 px-4 md:px-6 flex-1 w-full">
-        {/* Gallery Header Bar */}
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+      <main className="pt-20 md:pt-24 pb-14 px-4 md:px-6 flex-1 w-full">
+        {/* Gallery Header Bar (mobile-friendly back & category switching) */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
           <div>
+            <Link
+              to="/work"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#B5A08B] hover:text-[#FFBC48] mb-2 transition-colors"
+            >
+              <ArrowLeft size={13} strokeWidth={1.8} />
+              <span>All Categories</span>
+            </Link>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold uppercase tracking-[0.08em] text-[#DFCEBC]">
               {activeCategory.title}
             </h1>
@@ -82,19 +89,19 @@ export default function CategoryPage() {
             </div>
           </div>
 
-          {/* Category quick switcher + view-only gallery actions (no download) */}
-          <div className="flex items-center gap-6">
-            <div className="hidden sm:flex items-center gap-4 text-[11px] uppercase tracking-[0.06em]">
+          {/* Category quick switcher (visible on mobile & desktop) + view-only actions */}
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6">
+            <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.06em]">
               {CATEGORIES.map((cat) => {
                 const isCurrent = cat.slug === activeCategory.slug;
                 return (
                   <Link
                     key={cat.slug}
                     to={`/work/${cat.slug}`}
-                    className={`nav-bouncy ${
+                    className={`nav-bouncy py-1 ${
                       isCurrent
                         ? 'font-bold text-[#FFBC48] underline underline-offset-4'
-                        : 'text-[#8E755D] hover:text-[#DFCEBC]'
+                        : 'text-[#C8B49E] hover:text-[#DFCEBC]'
                     }`}
                   >
                     {cat.title}

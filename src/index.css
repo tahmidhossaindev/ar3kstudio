@@ -143,6 +143,28 @@
   }
 }
 
+@keyframes slideFromRight {
+  from {
+    opacity: 0.4;
+    transform: translate3d(36px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-36px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 /* Hide scrollbars cleanly where custom scroll physics are used */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

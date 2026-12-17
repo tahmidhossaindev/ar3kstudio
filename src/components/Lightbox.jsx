@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  Pause,
-  Play,
-  Share2,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, Heart, Pause, Play, Share2 } from 'lucide-react';
 
 /**
- * Full-screen zoom lightbox in the warm espresso palette,
- * with view-only protections (no download button or context-menu save).
+ * Full-screen Lightbox rendered via portal at document.body (z-[100])
+ * so it always sits cleanly above the fixed Header on mobile and desktop.
+ * Supports touch/mouse horizontal swipe + tappable pagination dots.
  */
 export default function Lightbox({
   items,
@@ -23,27 +17,42 @@ export default function Lightbox({
   onShare,
 }) {
   const [slideshowPlaying, setSlideshowPlaying] = useState(false);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [slideDir, setSlideDir] = useState(0); // -1 prev, +1 next
+
+  const startXRef = useRef(null);
+  const startYRef = useRef(null);
+  const horizontalLockRef = useRef(null);
 
   const item = items[activeIndex];
   const isFav = Boolean(favorites?.[item?.id]);
 
+  const goNext = () => {
+    setSlideDir(1);
+    onChangeIndex((activeIndex + 1) % items.length);
+  };
+
+  const goPrev = () => {
+    setSlideDir(-1);
+    onChangeIndex((activeIndex - 1 + items.length) % items.length);
+  };
+
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') {
-        onChangeIndex((activeIndex + 1) % items.length);
-      }
-      if (e.key === 'ArrowLeft') {
-        onChangeIndex((activeIndex - 1 + items.length) % items.length);
-      }
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeIndex, items.length, onChangeIndex, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeIndex, items.length]);
 
   useEffect(() => {
     if (!slideshowPlaying) return;
     const timer = setInterval(() => {
+      setSlideDir(1);
       onChangeIndex((prev) => (prev + 1) % items.length);
     }, 3000);
     return () => clearInterval(timer);
@@ -57,40 +66,76 @@ export default function Lightbox({
     };
   }, []);
 
-  if (!item) return null;
+  const beginSwipe = (clientX, clientY) => {
+    startXRef.current = clientX;
+    startYRef.current = clientY;
+    horizontalLockRef.current = null;
+    setIsDragging(true);
+  };
+
+  const moveSwipe = (clientX, clientY) => {
+    if (startXRef.current == null) return;
+    const dx = clientX - startXRef.current;
+    const dy = clientY - startYRef.current;
+
+    if (horizontalLockRef.current === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      horizontalLockRef.current = Math.abs(dx) >= Math.abs(dy);
+    }
+
+    if (horizontalLockRef.current) {
+      setDragOffsetX(dx);
+    }
+  };
+
+  const endSwipe = () => {
+    if (startXRef.current == null) return;
+    if (dragOffsetX <= -48) {
+      goNext();
+    } else if (dragOffsetX >= 48) {
+      goPrev();
+    }
+    startXRef.current = null;
+    startYRef.current = null;
+    horizontalLockRef.current = null;
+    setIsDragging(false);
+    setDragOffsetX(0);
+  };
+
+  if (!item || typeof document === 'undefined') return null;
 
   const isVideo =
     item.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(item.src || '');
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={item.filename || item.alt}
       onContextMenu={(e) => e.preventDefault()}
-      className="fixed inset-0 z-50 bg-[#1D150D] text-[#DFCEBC] flex flex-col justify-between animate-[fadeIn_180ms_ease-out]"
+      className="fixed inset-0 z-[100] bg-[#1D150D] text-[#FFFFFF] flex flex-col justify-between animate-[fadeIn_180ms_ease-out] select-none"
     >
-      {/* Top Bar */}
-      <div className="w-full px-5 md:px-8 py-5 flex items-center justify-between">
+      {/* Top Bar — always above header, prominent Back button for mobile & desktop */}
+      <div className="w-full px-4 md:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onClose}
           aria-label="Back to gallery"
-          className="nav-bouncy p-1.5 text-[#DFCEBC] hover:text-[#FFBC48]"
+          className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs uppercase tracking-[0.08em] font-medium text-white transition-colors"
         >
-          <ArrowLeft size={18} strokeWidth={1.6} />
+          <ArrowLeft size={16} strokeWidth={1.8} />
+          <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-5 text-[#8E755D]">
+        <div className="flex items-center gap-2 sm:gap-4 text-white/80">
           <button
             type="button"
             onClick={() => onToggleFavorite?.(item.id)}
             aria-label="Favorite photo"
-            className="nav-bouncy p-1 hover:text-[#FFBC48]"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center hover:text-[#FFBC48] transition-colors"
           >
             <Heart
-              size={17}
-              strokeWidth={1.5}
+              size={18}
+              strokeWidth={1.6}
               className={isFav ? 'fill-[#FFBC48] text-[#FFBC48]' : ''}
             />
           </button>
@@ -99,40 +144,55 @@ export default function Lightbox({
             type="button"
             onClick={() => onShare?.(item)}
             aria-label="Share photo"
-            className="nav-bouncy p-1 hover:text-[#FFBC48]"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center hover:text-[#FFBC48] transition-colors"
           >
-            <Share2 size={16} strokeWidth={1.5} />
+            <Share2 size={17} strokeWidth={1.6} />
           </button>
 
           <button
             type="button"
             onClick={() => setSlideshowPlaying((p) => !p)}
             aria-label={slideshowPlaying ? 'Pause slideshow' : 'Play slideshow'}
-            className="nav-bouncy p-1 hover:text-[#FFBC48]"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center hover:text-[#FFBC48] transition-colors"
           >
             {slideshowPlaying ? (
-              <Pause size={16} strokeWidth={1.5} />
+              <Pause size={17} strokeWidth={1.6} />
             ) : (
-              <Play size={16} strokeWidth={1.5} />
+              <Play size={17} strokeWidth={1.6} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Center Zoomed Media + Prev/Next Controls */}
-      <div className="relative flex-1 flex items-center justify-center px-6 md:px-16 overflow-hidden">
-        <button
-          type="button"
-          onClick={() =>
-            onChangeIndex((activeIndex - 1 + items.length) % items.length)
-          }
-          aria-label="Previous image"
-          className="hidden sm:flex items-center justify-center absolute left-4 md:left-8 p-2 text-[#8E755D] hover:text-[#FFBC48] transition-colors"
+      {/* Swipeable Center Media Stage (Left/Right slide without side arrows) */}
+      <div
+        className="relative flex-1 flex items-center justify-center px-4 md:px-14 overflow-hidden touch-pan-y"
+        onTouchStart={(e) => beginSwipe(e.touches[0].clientX, e.touches[0].clientY)}
+        onTouchMove={(e) => moveSwipe(e.touches[0].clientX, e.touches[0].clientY)}
+        onTouchEnd={endSwipe}
+        onMouseDown={(e) => beginSwipe(e.clientX, e.clientY)}
+        onMouseMove={(e) => {
+          if (isDragging) moveSwipe(e.clientX, e.clientY);
+        }}
+        onMouseUp={endSwipe}
+        onMouseLeave={() => {
+          if (isDragging) endSwipe();
+        }}
+      >
+        <div
+          key={item.id}
+          className="max-w-full max-h-full flex items-center justify-center"
+          style={{
+            transform: `translate3d(${dragOffsetX}px, 0, 0)`,
+            transition: isDragging
+              ? 'none'
+              : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+            animation:
+              slideDir !== 0
+                ? `${slideDir > 0 ? 'slideFromRight' : 'slideFromLeft'} 240ms cubic-bezier(0.22, 1, 0.36, 1)`
+                : undefined,
+          }}
         >
-          <ChevronLeft size={22} strokeWidth={1.4} />
-        </button>
-
-        <div className="max-w-full max-h-full flex flex-col items-center justify-center">
           {isVideo ? (
             <video
               src={item.src}
@@ -143,7 +203,7 @@ export default function Lightbox({
               controlsList="nodownload"
               disablePictureInPicture
               onContextMenu={(e) => e.preventDefault()}
-              className="max-h-[76vh] max-w-[88vw] object-contain bg-[#231910]"
+              className="max-h-[68vh] max-w-[92vw] md:max-w-[84vw] object-contain bg-[#150F09]"
             />
           ) : (
             <img
@@ -151,25 +211,51 @@ export default function Lightbox({
               alt={item.alt}
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              className="max-h-[76vh] max-w-[88vw] object-contain select-none transition-transform duration-300"
+              className="max-h-[68vh] max-w-[92vw] md:max-w-[84vw] object-contain select-none"
             />
           )}
         </div>
+      </div>
 
-        <button
-          type="button"
-          onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
-          aria-label="Next image"
-          className="hidden sm:flex items-center justify-center absolute right-4 md:right-8 p-2 text-[#8E755D] hover:text-[#FFBC48] transition-colors"
+      {/* Bottom Pagination Dots + Counter + Caption */}
+      <div className="w-full px-4 pb-6 pt-3 flex flex-col items-center gap-3">
+        <div
+          className="flex items-center justify-center gap-2 flex-wrap max-w-[90vw]"
+          role="tablist"
+          aria-label="Gallery pagination"
         >
-          <ChevronRight size={22} strokeWidth={1.4} />
-        </button>
-      </div>
+          {items.map((dotItem, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={dotItem.id}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                aria-label={`View image ${idx + 1} of ${items.length}`}
+                onClick={() => {
+                  setSlideDir(idx >= activeIndex ? 1 : -1);
+                  onChangeIndex(idx);
+                }}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  isCurrent
+                    ? 'w-7 bg-[#FFBC48]'
+                    : 'w-2 bg-white/30 hover:bg-white/65'
+                }`}
+              />
+            );
+          })}
+        </div>
 
-      {/* Bottom Filename Caption */}
-      <div className="w-full py-5 text-center text-[11px] tracking-[0.04em] text-[#8E755D]">
-        {item.filename}
+        <div className="flex items-center gap-3 text-[11px] tracking-[0.06em] text-[#B5A08B]">
+          <span className="text-white/80 tabular-nums">
+            {activeIndex + 1} / {items.length}
+          </span>
+          <span>·</span>
+          <span>{item.filename}</span>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
