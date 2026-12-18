@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import CustomCursor from './components/CustomCursor';
 import Header from './components/Header';
+import AdminPage from './pages/AdminPage';
 import CategoryPage from './pages/CategoryPage';
 import ContactPage from './pages/ContactPage';
 import HomePage from './pages/HomePage';
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/work/:category" element={<CategoryPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/imprint" element={<ImprintPage />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </div>
     </BrowserRouter>
