@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Carousel3D from '../components/Carousel3D';
 import SocialIcons from '../components/SocialIcons';
-import { PROJECTS, STUDIO_INFO } from '../data/portfolio';
+import { PROJECTS, STUDIO_INFO, shuffleCarouselProjects } from '../data/portfolio';
 
 export default function HomePage() {
   const location = useLocation();
   const [uiReady, setUiReady] = useState(false);
 
-  const featuredProjects = PROJECTS.filter((p) => p.featured);
   const replayKey = `${location.key}-${location.state?.replayCircle || ''}`;
+  const featuredProjects = useMemo(
+    () => shuffleCarouselProjects(PROJECTS.filter((p) => p.featured)),
+    [replayKey]
+  );
 
   useEffect(() => {
     setUiReady(false);

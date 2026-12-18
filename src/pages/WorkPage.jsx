@@ -45,7 +45,7 @@ export default function WorkPage() {
                   <MediaFrame
                     media={category.cover}
                     className="w-full h-full"
-                    imgClassName="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
                 </div>

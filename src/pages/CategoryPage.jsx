@@ -4,7 +4,7 @@ import { ArrowLeft, Heart, Play, Share2 } from 'lucide-react';
 import Footer from '../components/Footer';
 import Lightbox from '../components/Lightbox';
 import MediaFrame from '../components/MediaFrame';
-import { CATEGORIES, STUDIO_INFO } from '../data/portfolio';
+import { CATEGORIES, STUDIO_INFO, shuffleItems } from '../data/portfolio';
 
 function buildJustifiedRows(items, targetRatioSum = 4.2) {
   const rows = [];
@@ -34,7 +34,10 @@ export default function CategoryPage() {
   const { category } = useParams();
   const activeCategory =
     CATEGORIES.find((c) => c.slug === category) || CATEGORIES[0];
-  const items = activeCategory.gallery || [];
+  const items = useMemo(
+    () => shuffleItems(activeCategory.gallery || []),
+    [activeCategory]
+  );
 
   const [zoomIndex, setZoomIndex] = useState(null);
   const [favorites, setFavorites] = useState({});

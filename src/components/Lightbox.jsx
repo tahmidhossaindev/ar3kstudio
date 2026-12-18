@@ -220,39 +220,46 @@ export default function Lightbox({
       {/* Bottom Pagination Dots + Counter + Caption */}
       <div className="w-full px-4 pb-6 pt-3 flex flex-col items-center gap-3">
         <div
-          className="flex items-center justify-center gap-2 flex-wrap max-w-[90vw]"
+          className="flex items-center justify-center gap-2 max-w-[90vw]"
           role="tablist"
           aria-label="Gallery pagination"
         >
-          {items.map((dotItem, idx) => {
-            const isCurrent = idx === activeIndex;
-            return (
-              <button
-                key={dotItem.id}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-label={`View image ${idx + 1} of ${items.length}`}
-                onClick={() => {
-                  setSlideDir(idx >= activeIndex ? 1 : -1);
-                  onChangeIndex(idx);
-                }}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  isCurrent
-                    ? 'w-7 bg-[#FFBC48]'
-                    : 'w-2 bg-white/30 hover:bg-white/65'
-                }`}
-              />
-            );
-          })}
+          {(() => {
+            const maxVisible = 9;
+            let start = 0;
+            let end = items.length;
+            if (items.length > maxVisible) {
+              const half = Math.floor(maxVisible / 2);
+              start = Math.max(0, Math.min(activeIndex - half, items.length - maxVisible));
+              end = start + maxVisible;
+            }
+            return items.slice(start, end).map((dotItem, offset) => {
+              const idx = start + offset;
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={dotItem.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`View image ${idx + 1} of ${items.length}`}
+                  onClick={() => {
+                    setSlideDir(idx >= activeIndex ? 1 : -1);
+                    onChangeIndex(idx);
+                  }}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    isCurrent
+                      ? 'w-7 bg-[#FFBC48]'
+                      : 'w-2 bg-white/30 hover:bg-white/65'
+                  }`}
+                />
+              );
+            });
+          })()}
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] tracking-[0.06em] text-[#B5A08B]">
-          <span className="text-white/80 tabular-nums">
-            {activeIndex + 1} / {items.length}
-          </span>
-          <span>·</span>
-          <span>{item.filename}</span>
+        <div className="text-[11px] tracking-[0.08em] text-white/80 tabular-nums">
+          {activeIndex + 1} / {items.length}
         </div>
       </div>
     </div>,

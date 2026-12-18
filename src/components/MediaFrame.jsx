@@ -1,6 +1,6 @@
 /**
  * Unified media renderer supporting both images and MP4/WebM video clips,
- * with drag/context-menu save protections enabled.
+ * with drag/context-menu save protections and portrait-safe object framing.
  */
 export default function MediaFrame({
   media,
@@ -8,7 +8,7 @@ export default function MediaFrame({
   alt = '',
   type,
   className = '',
-  imgClassName = 'w-full h-full object-cover',
+  imgClassName = 'w-full h-full object-cover object-[50%_22%]',
   autoPlay = true,
   controls = false,
 }) {
@@ -19,6 +19,10 @@ export default function MediaFrame({
     type ??
     (/\.(mp4|webm|mov)(\?.*)?$/i.test(resolvedSrc || '') ? 'video' : 'image');
 
+  const objectPosStyle = media?.objectPosition
+    ? { objectPosition: media.objectPosition }
+    : undefined;
+
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
@@ -28,6 +32,7 @@ export default function MediaFrame({
         <video
           src={resolvedSrc}
           className={imgClassName}
+          style={objectPosStyle}
           autoPlay={autoPlay}
           loop
           muted
@@ -45,6 +50,7 @@ export default function MediaFrame({
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
           className={imgClassName}
+          style={objectPosStyle}
         />
       )}
     </div>

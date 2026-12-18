@@ -127,28 +127,28 @@ export default function ContactPage() {
             {/* Desk-style 4-photo collage with crisp sharp edges */}
             <div className="grid grid-cols-12 grid-rows-2 gap-2.5 w-full h-[230px] sm:h-[265px] lg:h-[285px]">
               <MediaFrame
-                src="/images/portrait-sky.jpg"
-                alt="AR3K Studio portraits"
+                src="/images/Potraits/IMG_4247.JPG"
+                alt="AR3K Studio portrait"
                 className="col-span-5 row-span-2 w-full h-full border border-white/10"
-                imgClassName="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 hover:scale-105"
               />
               <MediaFrame
-                src="/images/arch-courtyard.jpg"
-                alt="AR3K Studio couples"
+                src="/images/Events/IMG_0111.JPG"
+                alt="AR3K Studio event coverage"
                 className="col-span-4 row-span-1 w-full h-full border border-white/10"
-                imgClassName="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 hover:scale-105"
               />
               <MediaFrame
-                src="/images/movement-teal.jpg"
-                alt="AR3K Studio events"
+                src="/images/Events/IMG_1556.JPG"
+                alt="AR3K Studio live event"
                 className="col-span-3 row-span-1 w-full h-full border border-white/10"
-                imgClassName="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 hover:scale-105"
               />
               <MediaFrame
-                src="/images/studio-corner.jpg"
-                alt="AR3K Studio interior"
+                src="/images/Couples/IMG_3393.JPG"
+                alt="AR3K Studio couples"
                 className="col-span-7 row-span-1 w-full h-full border border-white/10"
-                imgClassName="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 hover:scale-105"
               />
             </div>
 

@@ -19,7 +19,7 @@ export const STUDIO_INFO = {
   heroBio:
     'Independent creative studio in Dhaka. We shoot portraits, couples and live events with editorial calm and motion.',
   aboutHeadline:
-    "We're AR3K Studio. Fifteen years of portraits, intimate couple stories and event coverage in Dhaka. These days it's a focused studio table and a handful of clients we genuinely care about.",
+    "We're AR3K Studio. Portraits, intimate couple stories and live event coverage in Dhaka.",
   contactHeadline: 'Got a project? Write to us. We read every email ourselves.',
   socials: [
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/ar3k.m/' },
@@ -28,6 +28,137 @@ export const STUDIO_INFO = {
   ],
 };
 
+function buildGallery(folder, label, prefix, entries) {
+  return entries.map(([filename, ratio], idx) => ({
+    id: `${prefix}-${idx + 1}`,
+    type: 'image',
+    src: `/images/${folder}/${encodeURIComponent(filename)}`,
+    alt: `${label} — ${filename}`,
+    filename,
+    ratio,
+  }));
+}
+
+const PORTRAIT_FILES = [
+  ['IMG_3168.JPG', 0.67],
+  ['IMG_3061.JPG', 0.67],
+  ['IMG_3090.JPG', 0.67],
+  ['IMG_3099.JPG', 0.67],
+  ['IMG_3148.JPG', 0.67],
+  ['IMG_3156.JPG', 0.67],
+  ['IMG_3164.JPG', 0.67],
+  ['IMG_3182.JPG', 0.67],
+  ['IMG_3195.JPG', 0.67],
+  ['IMG_3270.JPG', 1.5],
+  ['IMG_3281.JPG', 0.67],
+  ['IMG_3294.JPG', 0.67],
+  ['IMG_3353.JPG', 0.67],
+  ['IMG_3376.JPG', 0.67],
+  ['IMG_3719.JPG', 0.67],
+  ['IMG_3760.JPG', 0.67],
+  ['IMG_3774.JPG', 0.67],
+  ['IMG_3779.JPG', 0.67],
+  ['IMG_4247.JPG', 0.67],
+  ['IMG_4291.JPG', 0.67],
+  ['IMG_4409.JPG', 0.67],
+  ['IMG_4474.JPG', 0.67],
+  ['IMG_4484.JPG', 0.67],
+  ['IMG_4490.JPG', 0.67],
+  ['IMG_4562.JPG', 0.67],
+  ['IMG_4582.JPG', 0.67],
+  ['IMG_4586.JPG', 0.67],
+  ['IMG_6296.JPG', 0.67],
+  ['IMG_6321.JPG', 0.67],
+  ['IMG_6351.JPG', 0.67],
+  ['IMG_8093.JPG', 0.67],
+  ['Potrait Image 2026-12-18.jpeg', 0.67],
+];
+
+const COUPLE_FILES = [
+  ['IMG_3210.JPG', 1.5],
+  ['IMG_3118.JPG', 1.5],
+  ['IMG_3121.JPG', 1.5],
+  ['IMG_3205.JPG', 0.67],
+  ['IMG_3393.JPG', 1.5],
+  ['Image 2026-12-15.jpeg', 1.5],
+  ['Image 2026-12-18.jpeg', 1.5],
+];
+
+const EVENT_FILES = [
+  ['IMG_0777.JPG', 0.67],
+  ['IMG_0111.JPG', 1.5],
+  ['IMG_0166.JPG', 0.67],
+  ['IMG_0343.JPG', 1.5],
+  ['IMG_0487.JPG', 1.5],
+  ['IMG_0637.JPG', 0.67],
+  ['IMG_1017.JPG', 1.5],
+  ['IMG_1111.JPG', 0.67],
+  ['IMG_1339.JPG', 0.67],
+  ['IMG_1556.JPG', 0.67],
+  ['IMG_1606.JPG', 0.67],
+  ['IMG_1794.JPG', 0.67],
+  ['IMG_1852.JPG', 1.5],
+  ['IMG_1911.JPG', 1.5],
+  ['IMG_1935.JPG', 0.67],
+  ['IMG_2003.JPG', 1.5],
+  ['IMG_2443.JPG', 0.67],
+  ['IMG_2454.JPG', 0.67],
+  ['IMG_2462.JPG', 1.5],
+  ['IMG_2487.JPG', 1.5],
+  ['IMG_2507.JPG', 0.67],
+  ['IMG_2525.JPG', 0.67],
+  ['IMG_2547.JPG', 0.67],
+  ['IMG_2565.JPG', 0.67],
+  ['IMG_2574.JPG', 1.5],
+  ['IMG_2580.JPG', 1.5],
+  ['IMG_2588.JPG', 1.5],
+  ['IMG_2592.JPG', 1.5],
+  ['IMG_2612.JPG', 0.67],
+  ['IMG_2635.JPG', 1.5],
+  ['IMG_2640.JPG', 1.5],
+  ['IMG_2673.JPG', 1.5],
+  ['IMG_2694.JPG', 1.5],
+  ['IMG_2712.JPG', 1.5],
+  ['IMG_2733.JPG', 1.5],
+  ['IMG_2781.JPG', 1.5],
+  ['IMG_2785.JPG', 1.5],
+  ['IMG_2789.JPG', 1.5],
+  ['IMG_2830.JPG', 1.5],
+  ['IMG_2935.JPG', 1.5],
+  ['IMG_2950.JPG', 1.5],
+  ['IMG_6264.JPG', 0.67],
+  ['IMG_6750.JPG', 0.67],
+  ['IMG_6809.JPG', 1.5],
+  ['IMG_7217.JPG', 1.5],
+  ['IMG_7234.JPG', 0.67],
+  ['IMG_7242.JPG', 0.67],
+  ['IMG_7312.JPG', 0.67],
+  ['IMG_7326.JPG', 1.5],
+  ['IMG_7425.JPG', 1.5],
+  ['IMG_7602.JPG', 0.67],
+  ['IMG_7645.JPG', 1.5],
+  ['IMG_7652.JPG', 1.5],
+  ['IMG_7698.JPG', 0.67],
+  ['IMG_7740.JPG', 1.5],
+  ['IMG_7816.JPG', 0.67],
+  ['IMG_7898.JPG', 0.67],
+  ['IMG_8266.JPG', 1.5],
+  ['IMG_8320.JPG', 1.5],
+  ['IMG_8343.JPG', 1.5],
+  ['IMG_8956.JPG', 1.5],
+  ['IMG_8987.JPG', 1.5],
+  ['IMG_9022.JPG', 1.5],
+  ['IMG_9086.JPG', 1.5],
+  ['IMG_9183.JPG', 1.5],
+  ['IMG_9259.JPG', 1.5],
+  ['IMG_9566.JPG', 1.5],
+  ['IMG_9681.JPG', 1.5],
+  ['IMG_9691.JPG', 1.5],
+  ['IMG_9852.JPG', 1.5],
+  ['IMG_9899.JPG', 1.5],
+  ['IMG_9928.JPG', 1.5],
+];
+
 export const CATEGORIES = [
   {
     slug: 'portraits',
@@ -35,91 +166,10 @@ export const CATEGORIES = [
     subtitle: 'Studio & natural-light character studies',
     cover: {
       type: 'image',
-      src: '/images/portrait-sky.jpg',
-      alt: 'Portraits category cover — outdoor editorial profile',
+      src: '/images/Potraits/IMG_3168.JPG',
+      alt: 'Portraits cover — IMG_3168.JPG',
     },
-    gallery: [
-      {
-        id: 'p-1',
-        type: 'image',
-        src: '/images/portrait-sky.jpg',
-        alt: 'Outdoor profile portrait against open sky',
-        filename: 'IMG_3091.JPG',
-        ratio: 0.72,
-      },
-      {
-        id: 'p-2',
-        type: 'image',
-        src: '/images/studio-corner.jpg',
-        alt: 'Natural light beside steel studio window',
-        filename: 'IMG_3094.JPG',
-        ratio: 0.72,
-      },
-      {
-        id: 'p-3',
-        type: 'image',
-        src: '/images/movement-teal.jpg',
-        alt: 'Moody monochrome profile movement study',
-        filename: 'IMG_3099.JPG',
-        ratio: 0.72,
-      },
-      {
-        id: 'p-4',
-        type: 'image',
-        src: '/images/arch-courtyard.jpg',
-        alt: 'Warm sunlit limewash courtyard setting',
-        filename: 'IMG_3104.JPG',
-        ratio: 1.48,
-      },
-      {
-        id: 'p-5',
-        type: 'image',
-        src: '/images/ceramics-stone.jpg',
-        alt: 'Artisan studio table detail in side light',
-        filename: 'IMG_3108.JPG',
-        ratio: 0.78,
-      },
-      {
-        id: 'p-6',
-        type: 'image',
-        src: '/images/amber-bottle.jpg',
-        alt: 'Minimal studio still life frame',
-        filename: 'IMG_3112.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'p-7',
-        type: 'image',
-        src: '/images/portrait-sky.jpg',
-        alt: 'Afternoon sky portrait study II',
-        filename: 'IMG_3118.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'p-8',
-        type: 'image',
-        src: '/images/studio-corner.jpg',
-        alt: 'Morning shadow study in plaster studio',
-        filename: 'IMG_3121.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'p-9',
-        type: 'image',
-        src: '/images/movement-teal.jpg',
-        alt: 'Close silhouette portrait frame',
-        filename: 'IMG_3126.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'p-10',
-        type: 'image',
-        src: '/images/ceramics-stone.jpg',
-        alt: 'Travertine stone texture composition',
-        filename: 'IMG_3130.JPG',
-        ratio: 0.85,
-      },
-    ],
+    gallery: buildGallery('Potraits', 'Portraits', 'p', PORTRAIT_FILES),
   },
   {
     slug: 'couples',
@@ -127,75 +177,10 @@ export const CATEGORIES = [
     subtitle: 'Architectural spaces & quiet connection',
     cover: {
       type: 'image',
-      src: '/images/arch-courtyard.jpg',
-      alt: 'Couples category cover — sunlit architectural courtyard',
+      src: '/images/Couples/IMG_3210.JPG',
+      alt: 'Couples cover — IMG_3210.JPG',
     },
-    gallery: [
-      {
-        id: 'c-1',
-        type: 'image',
-        src: '/images/arch-courtyard.jpg',
-        alt: 'Courtyard doorway in warm afternoon light',
-        filename: 'IMG_4201.JPG',
-        ratio: 0.75,
-      },
-      {
-        id: 'c-2',
-        type: 'image',
-        src: '/images/studio-corner.jpg',
-        alt: 'Quiet sunlit room with sculpted oak chair',
-        filename: 'IMG_4205.JPG',
-        ratio: 0.75,
-      },
-      {
-        id: 'c-3',
-        type: 'image',
-        src: '/images/ceramics-stone.jpg',
-        alt: 'Shared table setting on travertine',
-        filename: 'IMG_4209.JPG',
-        ratio: 1.45,
-      },
-      {
-        id: 'c-4',
-        type: 'image',
-        src: '/images/portrait-sky.jpg',
-        alt: 'Golden hour coastal sky study',
-        filename: 'IMG_4214.JPG',
-        ratio: 0.78,
-      },
-      {
-        id: 'c-5',
-        type: 'image',
-        src: '/images/movement-teal.jpg',
-        alt: 'Evening silhouette and motion study',
-        filename: 'IMG_4218.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'c-6',
-        type: 'image',
-        src: '/images/arch-courtyard.jpg',
-        alt: 'Mediterranean shadows along limewash wall',
-        filename: 'IMG_4222.JPG',
-        ratio: 0.88,
-      },
-      {
-        id: 'c-7',
-        type: 'image',
-        src: '/images/amber-bottle.jpg',
-        alt: 'Intimate tabletop detail',
-        filename: 'IMG_4227.JPG',
-        ratio: 0.88,
-      },
-      {
-        id: 'c-8',
-        type: 'image',
-        src: '/images/studio-corner.jpg',
-        alt: 'Morning light across plaster corridor',
-        filename: 'IMG_4231.JPG',
-        ratio: 0.88,
-      },
-    ],
+    gallery: buildGallery('Couples', 'Couples', 'c', COUPLE_FILES),
   },
   {
     slug: 'events',
@@ -203,296 +188,298 @@ export const CATEGORIES = [
     subtitle: 'Atmosphere, movement & live gatherings',
     cover: {
       type: 'image',
-      src: '/images/movement-teal.jpg',
-      alt: 'Events category cover — high-contrast movement study',
+      src: '/images/Events/IMG_0777.JPG',
+      alt: 'Events cover — IMG_0777.JPG',
     },
-    gallery: [
-      {
-        id: 'e-1',
-        type: 'image',
-        src: '/images/movement-teal.jpg',
-        alt: 'Live stage movement in teal lighting',
-        filename: 'IMG_5501.JPG',
-        ratio: 1.45,
-      },
-      {
-        id: 'e-2',
-        type: 'image',
-        src: '/images/amber-bottle.jpg',
-        alt: 'Evening launch installation plinth',
-        filename: 'IMG_5504.JPG',
-        ratio: 0.75,
-      },
-      {
-        id: 'e-3',
-        type: 'image',
-        src: '/images/ceramics-stone.jpg',
-        alt: 'Private dinner table details',
-        filename: 'IMG_5509.JPG',
-        ratio: 0.75,
-      },
-      {
-        id: 'e-4',
-        type: 'image',
-        src: '/images/portrait-sky.jpg',
-        alt: 'Guest portrait during golden hour',
-        filename: 'IMG_5512.JPG',
-        ratio: 0.75,
-      },
-      {
-        id: 'e-5',
-        type: 'image',
-        src: '/images/studio-corner.jpg',
-        alt: 'Gallery space prior to doors open',
-        filename: 'IMG_5516.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'e-6',
-        type: 'image',
-        src: '/images/arch-courtyard.jpg',
-        alt: 'Outdoor courtyard reception venue',
-        filename: 'IMG_5520.JPG',
-        ratio: 1.4,
-      },
-      {
-        id: 'e-7',
-        type: 'image',
-        src: '/images/movement-teal.jpg',
-        alt: 'Late-night performance silhouette',
-        filename: 'IMG_5524.JPG',
-        ratio: 0.85,
-      },
-      {
-        id: 'e-8',
-        type: 'image',
-        src: '/images/ceramics-stone.jpg',
-        alt: 'Culinary craft presentation',
-        filename: 'IMG_5529.JPG',
-        ratio: 0.85,
-      },
-    ],
+    gallery: buildGallery('Events', 'Events', 'e', EVENT_FILES),
   },
 ];
 
-// Featured slides used on the homepage 3D curved wheel
+export function shuffleItems(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Shuffles carousel projects while guaranteeing no two adjacent slides
+ * (including wrap-around from last to first) belong to the same category.
+ */
+export function shuffleCarouselProjects(list) {
+  if (list.length <= 1) return [...list];
+
+  const buckets = new Map();
+  list.forEach((item) => {
+    const key = item.categorySlug;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  });
+
+  // Shuffle within every category first
+  const sortedGroups = Array.from(buckets.values())
+    .map((group) => shuffleItems(group))
+    .sort((a, b) => b.length - a.length);
+
+  // Place items into even indices first, then odd indices in descending group size.
+  // Because largest group has N/2 items (8 Events out of 16), it fills one parity
+  // completely while the remaining categories fill the opposite parity, preventing
+  // any adjacent duplicates anywhere around the circular carousel.
+  const n = list.length;
+  const result = new Array(n);
+  const startOffset = Math.random() < 0.5 ? 0 : 1;
+  let slot = startOffset;
+
+  // Slightly shuffle the non-largest groups while spacing out larger non-dominant buckets
+  const [largestGroup, ...otherGroups] = sortedGroups;
+  const mixedOthers = [];
+  const otherCopies = otherGroups.map((g) => [...g]);
+  while (otherCopies.some((g) => g.length > 0)) {
+    const available = otherCopies.filter((g) => g.length > 0);
+    // Pick weighted by remaining count with randomness so Couples & Portraits stay evenly spread
+    const totalLeft = available.reduce((acc, g) => acc + g.length, 0);
+    let r = Math.random() * totalLeft;
+    for (const g of available) {
+      r -= g.length;
+      if (r <= 0) {
+        mixedOthers.push(g.pop());
+        break;
+      }
+    }
+  }
+
+  for (const item of [...largestGroup, ...mixedOthers]) {
+    result[slot] = item;
+    slot += 2;
+    if (slot >= n) {
+      slot = startOffset === 0 ? 1 : 0;
+    }
+  }
+
+  return result;
+}
+
+// 16 distinct featured slides for the homepage 3D curved wheel
 export const PROJECTS = [
   {
-    slug: 'echo-park-profile',
-    title: 'Echo Park Study',
+    slug: 'portrait-3270',
+    title: 'IMG_3270',
     category: 'Portraits',
     categorySlug: 'portraits',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/portrait-sky.jpg',
-      alt: 'Outdoor editorial portrait against open blue sky',
+      src: '/images/Potraits/IMG_3270.JPG',
+      alt: 'AR3K Studio Portrait — IMG_3270',
+      objectPosition: '50% 30%',
     },
   },
   {
-    slug: 'courtyard-vows',
-    title: 'Courtyard Vows',
-    category: 'Couples',
-    categorySlug: 'couples',
-    featured: true,
-    cover: {
-      type: 'image',
-      src: '/images/arch-courtyard.jpg',
-      alt: 'Sunlit limewash courtyard with arched doorway',
-    },
-  },
-  {
-    slug: 'nocturne-live',
-    title: 'Nocturne Live',
+    slug: 'events-0343',
+    title: 'IMG_0343',
     category: 'Events',
     categorySlug: 'events',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/movement-teal.jpg',
-      alt: 'Teal monochrome movement frame from live event',
+      src: '/images/Events/IMG_0343.JPG',
+      alt: 'AR3K Studio Events — IMG_0343',
+      objectPosition: '50% 24%',
     },
   },
   {
-    slug: 'morning-window',
-    title: 'Morning Window',
-    category: 'Portraits',
-    categorySlug: 'portraits',
-    featured: true,
-    cover: {
-      type: 'image',
-      src: '/images/studio-corner.jpg',
-      alt: 'Sunlit design studio corner beside tall window',
-    },
-  },
-  {
-    slug: 'ojai-weekend',
-    title: 'Ojai Weekend',
+    slug: 'couples-3118',
+    title: 'IMG_3118',
     category: 'Couples',
     categorySlug: 'couples',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/ceramics-stone.jpg',
-      alt: 'Handmade ceramics and warm stone setting',
+      src: '/images/Couples/IMG_3118.JPG',
+      alt: 'AR3K Studio Couples — IMG_3118',
+      objectPosition: '50% 30%',
     },
   },
   {
-    slug: 'merel-launch-night',
-    title: 'Merel Launch Night',
+    slug: 'events-2635',
+    title: 'IMG_2635',
     category: 'Events',
     categorySlug: 'events',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/amber-bottle.jpg',
-      alt: 'Botanical product installation at evening launch',
+      src: '/images/Events/IMG_2635.JPG',
+      alt: 'AR3K Studio Events — IMG_2635',
+      objectPosition: '50% 40%',
     },
   },
   {
-    slug: 'atelier-portrait',
-    title: 'Atelier Sitting',
+    slug: 'portrait-3281',
+    title: 'IMG_3281',
     category: 'Portraits',
     categorySlug: 'portraits',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/ceramics-stone.jpg',
-      alt: 'Sculptural studio table study',
+      src: '/images/Potraits/IMG_3281.JPG',
+      alt: 'AR3K Studio Portrait — IMG_3281',
+      objectPosition: '50% 18%',
     },
   },
   {
-    slug: 'casa-palma-retreat',
-    title: 'Casa Palma',
+    slug: 'events-2830',
+    title: 'IMG_2830',
+    category: 'Events',
+    categorySlug: 'events',
+    featured: true,
+    cover: {
+      type: 'image',
+      src: '/images/Events/IMG_2830.JPG',
+      alt: 'AR3K Studio Events — IMG_2830',
+      objectPosition: '50% 32%',
+    },
+  },
+  {
+    slug: 'couples-3393',
+    title: 'IMG_3393',
     category: 'Couples',
     categorySlug: 'couples',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/studio-corner.jpg',
-      alt: 'Quiet sunlit room at Casa Palma',
+      src: '/images/Couples/IMG_3393.JPG',
+      alt: 'AR3K Studio Couples — IMG_3393',
+      objectPosition: '50% 35%',
     },
   },
   {
-    slug: 'sound-room-session',
-    title: 'Sound Room 04',
+    slug: 'events-8320',
+    title: 'IMG_8320',
     category: 'Events',
     categorySlug: 'events',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/movement-teal.jpg',
-      alt: 'Atmospheric performance frame in teal light',
+      src: '/images/Events/IMG_8320.JPG',
+      alt: 'AR3K Studio Events — IMG_8320',
+      objectPosition: '50% 45%',
     },
   },
   {
-    slug: 'dhaka-daylight',
-    title: 'Dhaka Daylight',
+    slug: 'portrait-4474',
+    title: 'IMG_4474',
     category: 'Portraits',
     categorySlug: 'portraits',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/portrait-sky.jpg',
-      alt: 'Natural daylight portrait session',
+      src: '/images/Potraits/IMG_4474.JPG',
+      alt: 'AR3K Studio Portrait — IMG_4474',
+      objectPosition: '50% 30%',
     },
   },
   {
-    slug: 'terracotta-afternoon',
-    title: 'Terracotta Afternoon',
+    slug: 'events-9183',
+    title: 'IMG_9183',
+    category: 'Events',
+    categorySlug: 'events',
+    featured: true,
+    cover: {
+      type: 'image',
+      src: '/images/Events/IMG_9183.JPG',
+      alt: 'AR3K Studio Events — IMG_9183',
+      objectPosition: '50% 42%',
+    },
+  },
+  {
+    slug: 'couples-3210',
+    title: 'IMG_3210',
     category: 'Couples',
     categorySlug: 'couples',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/arch-courtyard.jpg',
-      alt: 'Warm courtyard light study',
+      src: '/images/Couples/IMG_3210.JPG',
+      alt: 'AR3K Studio Couples — IMG_3210',
+      objectPosition: '50% 32%',
     },
   },
   {
-    slug: 'gallery-reception',
-    title: 'Gallery Reception',
+    slug: 'events-9899',
+    title: 'IMG_9899',
     category: 'Events',
     categorySlug: 'events',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/ceramics-stone.jpg',
-      alt: 'Table installation at evening reception',
+      src: '/images/Events/IMG_9899.JPG',
+      alt: 'AR3K Studio Events — IMG_9899',
+      objectPosition: '50% 45%',
     },
   },
   {
-    slug: 'gulshan-portrait',
-    title: 'Gulshan Frame',
+    slug: 'portrait-3376',
+    title: 'IMG_3376',
     category: 'Portraits',
     categorySlug: 'portraits',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/studio-corner.jpg',
-      alt: 'Studio window light portrait',
+      src: '/images/Potraits/IMG_3376.JPG',
+      alt: 'AR3K Studio Portrait — IMG_3376',
+      objectPosition: '50% 38%',
     },
   },
   {
-    slug: 'sunset-courtyard',
-    title: 'Sunset Courtyard',
-    category: 'Couples',
-    categorySlug: 'couples',
-    featured: true,
-    cover: {
-      type: 'image',
-      src: '/images/amber-bottle.jpg',
-      alt: 'Warm golden hour detail',
-    },
-  },
-  {
-    slug: 'midnight-afterparty',
-    title: 'Midnight Set',
+    slug: 'events-7652',
+    title: 'IMG_7652',
     category: 'Events',
     categorySlug: 'events',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/movement-teal.jpg',
-      alt: 'Nocturnal live movement frame',
+      src: '/images/Events/IMG_7652.JPG',
+      alt: 'AR3K Studio Events — IMG_7652',
+      objectPosition: '50% 26%',
     },
   },
   {
-    slug: 'banani-sitting',
-    title: 'Banani Sitting',
+    slug: 'portrait-3760',
+    title: 'IMG_3760',
     category: 'Portraits',
     categorySlug: 'portraits',
     featured: true,
     cover: {
       type: 'image',
-      src: '/images/ceramics-stone.jpg',
-      alt: 'Studio ceramics and warm stone sitting',
+      src: '/images/Potraits/IMG_3760.JPG',
+      alt: 'AR3K Studio Portrait — IMG_3760',
+      objectPosition: '50% 25%',
+    },
+  },
+  {
+    slug: 'events-9928',
+    title: 'IMG_9928',
+    category: 'Events',
+    categorySlug: 'events',
+    featured: true,
+    cover: {
+      type: 'image',
+      src: '/images/Events/IMG_9928.JPG',
+      alt: 'AR3K Studio Events — IMG_9928',
+      objectPosition: '50% 22%',
     },
   },
 ];
 
 export const ABOUT_DATA = {
-  portrait: '/images/portrait-sky.jpg',
-  clients: [
-    'Halden Farm',
-    'Merel Skin',
-    'Dune House',
-    'Hone Knives',
-    'Fieldwork Co.',
-    'Casa Palma',
-    'Ojai Grove',
-    'Kiln Studio',
-  ],
+  portrait: '/images/Potraits/IMG_3168.JPG',
+  clients: ['AR3K Studio Dhaka'],
   experience: [
-    { role: 'Founder & Creative Director', place: 'AR3K Studio, LA', years: '2019 to now' },
-    { role: 'Senior Art Director', place: 'Studio North, NY', years: '2015 to 2019' },
-    { role: 'Brand Designer', place: 'Atelier K, SF', years: '2011 to 2015' },
+    { role: 'Creative Direction & Photography', place: 'AR3K Studio, Dhaka', years: '2019 to now' },
   ],
-  recognition: [
-    { award: 'Type Directors Club — Certificate of Excellence', year: '2025' },
-    { award: 'D&AD Graphite Pencil — Branding Schemes', year: '2024' },
-    { award: 'Communication Arts Design Annual', year: '2023' },
-  ],
+  recognition: [],
 };
 
 export const IMPRINT_ROWS = [
