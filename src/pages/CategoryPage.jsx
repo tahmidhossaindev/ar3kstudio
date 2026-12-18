@@ -30,6 +30,40 @@ function buildJustifiedRows(items, targetRatioSum = 4.2) {
   return rows;
 }
 
+function buildMobileRows(items) {
+  const rows = [];
+  const ordered = [];
+  let pendingPortrait = null;
+
+  items.forEach((item) => {
+    const ratio = item.ratio || 1;
+    if (ratio >= 1) {
+      const mobileIndex = ordered.length;
+      const entry = { ...item, mobileIndex };
+      ordered.push(entry);
+      rows.push({ kind: 'landscape', items: [entry] });
+    } else if (!pendingPortrait) {
+      pendingPortrait = item;
+    } else {
+      const firstIndex = ordered.length;
+      const first = { ...pendingPortrait, mobileIndex: firstIndex };
+      const second = { ...item, mobileIndex: firstIndex + 1 };
+      ordered.push(first, second);
+      rows.push({ kind: 'portrait-pair', items: [first, second] });
+      pendingPortrait = null;
+    }
+  });
+
+  if (pendingPortrait) {
+    const mobileIndex = ordered.length;
+    const entry = { ...pendingPortrait, mobileIndex };
+    ordered.push(entry);
+    rows.push({ kind: 'portrait-single', items: [entry] });
+  }
+
+  return { rows, ordered };
+}
+
 export default function CategoryPage() {
   const { category } = useParams();
   const activeCategory =
@@ -39,16 +73,17 @@ export default function CategoryPage() {
     [activeCategory]
   );
 
-  const [zoomIndex, setZoomIndex] = useState(null);
+  const [zoomState, setZoomState] = useState(null);
   const [favorites, setFavorites] = useState({});
   const [toast, setToast] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setZoomIndex(null);
+    setZoomState(null);
   }, [category]);
 
   const rows = useMemo(() => buildJustifiedRows(items, 4.1), [items]);
+  const mobileGallery = useMemo(() => buildMobileRows(items), [items]);
 
   const toggleFavorite = (id) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -138,7 +173,7 @@ export default function CategoryPage() {
 
               <button
                 type="button"
-                onClick={() => setZoomIndex(0)}
+                onClick={() => setZoomState({ items, index: 0 })}
                 aria-label="Open slideshow"
                 className="nav-bouncy p-1 hover:text-[#FFBC48]"
               >
@@ -156,7 +191,7 @@ export default function CategoryPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setZoomIndex(item.flatIndex)}
+                  onClick={() => setZoomState({ items, index: item.flatIndex })}
                   onContextMenu={(e) => e.preventDefault()}
                   aria-label={`View ${item.filename || item.alt}`}
                   style={{
@@ -178,26 +213,43 @@ export default function CategoryPage() {
           ))}
         </section>
 
-        {/* Mobile / Tablet 2-Column Clean Grid */}
+        {/* Mobile / Tablet: full-width landscape rows + 2-up portrait rows matching natural aspect ratios */}
         <section
           aria-label={`${activeCategory.title} mobile gallery`}
-          className="md:hidden grid grid-cols-2 gap-2"
+          className="md:hidden flex flex-col gap-2"
         >
-          {items.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setZoomIndex(idx)}
-              onContextMenu={(e) => e.preventDefault()}
-              aria-label={`View ${item.filename || item.alt}`}
-              className="group relative overflow-hidden bg-[#231910] aspect-[4/5] p-0 border-0"
+          {mobileGallery.rows.map((row, rIdx) => (
+            <div
+              key={rIdx}
+              className={
+                row.kind === 'portrait-pair'
+                  ? 'grid grid-cols-2 gap-2'
+                  : 'grid grid-cols-1'
+              }
             >
-              <MediaFrame
-                media={item}
-                className="w-full h-full"
-                imgClassName="w-full h-full object-cover"
-              />
-            </button>
+              {row.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    setZoomState({
+                      items: mobileGallery.ordered,
+                      index: item.mobileIndex,
+                    })
+                  }
+                  onContextMenu={(e) => e.preventDefault()}
+                  aria-label={`View ${item.filename || item.alt}`}
+                  style={{ aspectRatio: `${item.ratio || 1} / 1` }}
+                  className="group relative overflow-hidden bg-[#231910] w-full p-0 border-0 block focus:outline-none"
+                >
+                  <MediaFrame
+                    media={item}
+                    className="w-full h-full"
+                    imgClassName="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           ))}
         </section>
       </main>
@@ -208,12 +260,14 @@ export default function CategoryPage() {
         </div>
       )}
 
-      {zoomIndex !== null && (
+      {zoomState !== null && (
         <Lightbox
-          items={items}
-          activeIndex={zoomIndex}
-          onClose={() => setZoomIndex(null)}
-          onChangeIndex={setZoomIndex}
+          items={zoomState.items}
+          activeIndex={zoomState.index}
+          onClose={() => setZoomState(null)}
+          onChangeIndex={(nextIdx) =>
+            setZoomState((prev) => (prev ? { ...prev, index: nextIdx } : null))
+          }
           favorites={favorites}
           onToggleFavorite={toggleFavorite}
           onShare={handleShare}
