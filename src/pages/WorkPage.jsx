@@ -18,6 +18,15 @@ const CARD_LAYOUT = {
   },
 };
 
+// Optional per-photo framing adjustments so off-center covers sit balanced inside /work cards
+// without altering the original gallery image.
+const COVER_FRAME_STYLE = {
+  '1000015353.JPG': {
+    transform: 'scale(1.19)',
+    transformOrigin: '0% 24%',
+  },
+};
+
 export default function WorkPage() {
   return (
     <div className="relative min-h-screen flex flex-col justify-between bg-transparent text-[#DFCEBC] overflow-x-hidden">
@@ -42,11 +51,16 @@ export default function WorkPage() {
                 <div
                   className={`relative overflow-hidden rounded-lg ${layout.aspect} bg-[#150F09] border border-white/10`}
                 >
-                  <MediaFrame
-                    media={category.cover}
+                  <div
                     className="w-full h-full"
-                    imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
+                    style={COVER_FRAME_STYLE[category.cover.filename]}
+                  >
+                    <MediaFrame
+                      media={category.cover}
+                      className="w-full h-full"
+                      imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
                   <div className="pointer-events-none absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
                 </div>
 
