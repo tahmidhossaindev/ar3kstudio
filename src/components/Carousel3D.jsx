@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MediaFrame from './MediaFrame';
+import CoverCropImage from './CoverCropImage';
 
 // Graduated widths for the 11-line left-edge tick ruler
 const RULER_BARS = [12, 17, 24, 32, 44, 56, 44, 32, 24, 17, 12];
@@ -338,7 +338,14 @@ export default function Carousel3D({ projects, replayKey }) {
                     willChange: 'transform',
                   }}
                 >
-                  <MediaFrame media={project.cover} className="w-full h-full" />
+                  <CoverCropImage
+                    src={project.cover.src}
+                    alt={project.cover.alt}
+                    crop={project.cover.crop}
+                    containerAspect={cardWidth / cardHeight}
+                    initialRatio={project.cover.ratio}
+                    fallbackObjectPosition={project.cover.objectPosition}
+                  />
                 </div>
 
                 {/* Specular light sheen tracking pointer */}

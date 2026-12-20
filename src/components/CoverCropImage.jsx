@@ -25,6 +25,7 @@ export default function CoverCropImage({
   crop,
   containerAspect = 0.8,
   initialRatio = 1,
+  fallbackObjectPosition = '50% 20%',
   imgClassName = '',
 }) {
   const [naturalRatio, setNaturalRatio] = useState(initialRatio || 1);
@@ -48,7 +49,8 @@ export default function CoverCropImage({
               setNaturalRatio(naturalWidth / naturalHeight);
             }
           }}
-          className={`w-full h-full object-cover object-[50%_20%] ${imgClassName}`}
+          className={`w-full h-full object-cover ${imgClassName}`}
+          style={{ objectPosition: fallbackObjectPosition }}
         />
       </div>
     );

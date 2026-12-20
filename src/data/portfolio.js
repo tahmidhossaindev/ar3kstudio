@@ -104,6 +104,9 @@ export function buildPortfolioData(manifest = mediaManifest) {
   const projects = (manifest.carousel || []).map((entry, idx) => {
     const meta = CATEGORY_MAP[entry.categorySlug] || CATEGORY_META[0];
     const cleanBase = (entry.filename || `slide-${idx + 1}`).replace(/\.[^.]+$/, '');
+    const galleryEntry = (manifest.galleries?.[meta.slug] || []).find(
+      ([name]) => name === entry.filename
+    );
     return {
       slug: `${meta.slug}-${cleanBase.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${idx + 1}`,
       title: cleanBase,
@@ -116,6 +119,8 @@ export function buildPortfolioData(manifest = mediaManifest) {
         src: buildImageUrl(meta.folder, entry.filename),
         alt: `AR3K Studio ${meta.title} — ${cleanBase}`,
         objectPosition: entry.objectPosition || '50% 25%',
+        ratio: galleryEntry?.[1] || 1,
+        crop: entry.crop || null,
       },
     };
   });

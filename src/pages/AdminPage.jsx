@@ -34,14 +34,34 @@ function cloneManifest(m) {
       couples: [...(m.galleries?.couples || [])],
       events: [...(m.galleries?.events || [])],
     },
-    carousel: (m.carousel || []).map((c) => ({ ...c })),
+    carousel: (m.carousel || []).map((c) => ({
+      ...c,
+      crop: normalizeCoverCrop(c.crop),
+    })),
   };
 }
 
-function parseVerticalPct(objectPosition = '50% 25%') {
-  const match = String(objectPosition).match(/\d+(?:\.\d+)?%\s+(\d+(?:\.\d+)?)%/);
-  return match ? Number(match[1]) : 25;
+function updateCropEdge(crop, side, rawValue) {
+  const val = Math.max(0, Math.min(45, Number(rawValue) || 0));
+  const updated = { ...normalizeCoverCrop(crop), [side]: val };
+  if (side === 'left' && updated.left + updated.right > 80) {
+    updated.left = 80 - updated.right;
+  } else if (side === 'right' && updated.left + updated.right > 80) {
+    updated.right = 80 - updated.left;
+  } else if (side === 'top' && updated.top + updated.bottom > 80) {
+    updated.top = 80 - updated.bottom;
+  } else if (side === 'bottom' && updated.top + updated.bottom > 80) {
+    updated.bottom = 80 - updated.top;
+  }
+  return updated;
 }
+
+const CROP_SIDES = [
+  { side: 'top', label: 'Top' },
+  { side: 'right', label: 'Right' },
+  { side: 'bottom', label: 'Bottom' },
+  { side: 'left', label: 'Left' },
+];
 
 export default function AdminPage() {
   const fileInputRef = useRef(null);
@@ -229,27 +249,13 @@ export default function AdminPage() {
   };
 
   const handleUpdateCoverCrop = (slug, side, rawValue) => {
-    const val = Math.max(0, Math.min(45, Number(rawValue) || 0));
-    setDraft((prev) => {
-      const current = normalizeCoverCrop(prev.coverCrops?.[slug]);
-      const updated = { ...current, [side]: val };
-      if (side === 'left' && updated.left + updated.right > 80) {
-        updated.left = 80 - updated.right;
-      } else if (side === 'right' && updated.left + updated.right > 80) {
-        updated.right = 80 - updated.left;
-      } else if (side === 'top' && updated.top + updated.bottom > 80) {
-        updated.top = 80 - updated.bottom;
-      } else if (side === 'bottom' && updated.top + updated.bottom > 80) {
-        updated.bottom = 80 - updated.top;
-      }
-      return {
-        ...prev,
-        coverCrops: {
-          ...prev.coverCrops,
-          [slug]: updated,
-        },
-      };
-    });
+    setDraft((prev) => ({
+      ...prev,
+      coverCrops: {
+        ...prev.coverCrops,
+        [slug]: updateCropEdge(prev.coverCrops?.[slug], side, rawValue),
+      },
+    }));
   };
 
   const handleResetCoverCrop = (slug) => {
@@ -282,19 +288,35 @@ export default function AdminPage() {
         ...prev,
         carousel: [
           ...prev.carousel,
-          { categorySlug: slug, filename, objectPosition: '50% 22%' },
+          {
+            categorySlug: slug,
+            filename,
+            objectPosition: '50% 22%',
+            crop: { ...DEFAULT_COVER_CROP },
+          },
         ],
       };
     });
   };
 
-  const handleUpdateCarouselCrop = (index, verticalPct) => {
-    setDraft((prev) => {
-      const next = prev.carousel.map((item, idx) =>
-        idx === index ? { ...item, objectPosition: `50% ${verticalPct}%` } : item
-      );
-      return { ...prev, carousel: next };
-    });
+  const handleUpdateCarouselCrop = (index, side, rawValue) => {
+    setDraft((prev) => ({
+      ...prev,
+      carousel: prev.carousel.map((item, idx) =>
+        idx === index
+          ? { ...item, crop: updateCropEdge(item.crop, side, rawValue) }
+          : item
+      ),
+    }));
+  };
+
+  const handleResetCarouselCrop = (index) => {
+    setDraft((prev) => ({
+      ...prev,
+      carousel: prev.carousel.map((item, idx) =>
+        idx === index ? { ...item, crop: { ...DEFAULT_COVER_CROP } } : item
+      ),
+    }));
   };
 
   const handleDiscard = () => {
@@ -832,12 +854,7 @@ export default function AdminPage() {
                       </div>
 
                       <div className="flex-1 space-y-2">
-                        {[
-                          { side: 'top', label: 'Top' },
-                          { side: 'right', label: 'Right' },
-                          { side: 'bottom', label: 'Bottom' },
-                          { side: 'left', label: 'Left' },
-                        ].map(({ side, label }) => (
+                        {CROP_SIDES.map(({ side, label }) => (
                           <div key={side} className="flex items-center gap-2">
                             <label className="text-[11px] text-[#C8B49E] w-12">
                               {label}
@@ -867,56 +884,126 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Home Carousel Crop & Slot Manager */}
+      {/* Home Carousel 4-Direction Crop & Slot Manager */}
       {activeTab === 'carousel' && (
         <div className="space-y-4">
           <div className="liquid-glass rounded-2xl p-4 text-xs text-[#C8B49E] flex flex-wrap items-center justify-between gap-2">
             <span>
-              Drag the vertical crop slider on any card so heads and faces sit cleanly inside the 3:2 carousel window.
+              Trim any of the 4 sides (Top, Right, Bottom, Left) to frame each slide cleanly inside the 3D carousel wheel card.
             </span>
             <span className="text-[#FFBC48] font-medium">
               {draft.carousel.length} active slides (recommended: 14–16)
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
             {draft.carousel.map((slide, idx) => {
-              const verticalPct = parseVerticalPct(slide.objectPosition);
               const meta = CATEGORY_META.find((c) => c.slug === slide.categorySlug);
+              const galleryEntry = (draft.galleries[slide.categorySlug] || []).find(
+                ([name]) => name === slide.filename
+              );
+              const imgRatio = galleryEntry?.[1] || 1;
+              const crop = normalizeCoverCrop(slide.crop);
+              const isCropped =
+                crop.top > 0 || crop.right > 0 || crop.bottom > 0 || crop.left > 0;
+              const src = resolveThumbUrl(slide.categorySlug, slide.filename);
+
               return (
-                <div key={`${slide.categorySlug}-${slide.filename}-${idx}`} className="liquid-glass rounded-2xl p-3 space-y-3">
-                  <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-[#161009] border border-[#4A3828]/80">
-                    <img
-                      src={resolveThumbUrl(slide.categorySlug, slide.filename)}
-                      alt={slide.filename}
-                      className="w-full h-full object-cover"
-                      style={{ objectPosition: `50% ${verticalPct}%` }}
-                    />
-                    <span className="absolute top-2 left-2 rounded-full bg-black/75 text-[#FFBC48] text-[10px] font-semibold px-2.5 py-0.5">
-                      {meta?.title}
-                    </span>
+                <div
+                  key={`${slide.categorySlug}-${slide.filename}-${idx}`}
+                  className="liquid-glass rounded-2xl p-3.5 space-y-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-full bg-black/70 text-[#FFBC48] text-[10px] font-semibold px-2.5 py-0.5">
+                        {meta?.title}
+                      </span>
+                      <div className="mt-1 text-[11px] text-[#A9927A] truncate">
+                        {slide.filename}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleResetCarouselCrop(idx)}
+                        disabled={!isCropped}
+                        className="rounded-lg border border-[#5A4531] hover:border-[#FFBC48]/60 px-2 py-1 text-[11px] text-[#C8B49E] hover:text-white disabled:opacity-35 inline-flex items-center gap-1"
+                      >
+                        <RotateCcw size={11} />
+                        <span>Reset</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleToggleCarousel(slide.categorySlug, slide.filename)
+                        }
+                        className="rounded-lg bg-red-950/50 hover:bg-red-900/70 text-red-200 px-2 py-1 text-[11px] inline-flex items-center gap-1"
+                      >
+                        <Trash2 size={11} />
+                        <span>Remove</span>
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <label className="text-[11px] text-[#B5A08B] whitespace-nowrap">
-                      Crop Y ({verticalPct}%)
-                    </label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={verticalPct}
-                      onChange={(e) => handleUpdateCarouselCrop(idx, Number(e.target.value))}
-                      className="flex-1 accent-[#FFBC48]"
+                  {/* Exact Carousel Card Ratio Preview (1 : 0.66) */}
+                  <div
+                    className="relative w-full overflow-hidden rounded-xl bg-[#161009] border border-[#4A3828]/80"
+                    style={{ aspectRatio: '1 / 0.66' }}
+                  >
+                    <CoverCropImage
+                      src={src}
+                      alt={slide.filename}
+                      crop={crop}
+                      containerAspect={1 / 0.66}
+                      initialRatio={imgRatio}
+                      fallbackObjectPosition={slide.objectPosition || '50% 25%'}
                     />
-                    <button
-                      type="button"
-                      onClick={() => handleToggleCarousel(slide.categorySlug, slide.filename)}
-                      className="rounded-lg bg-red-950/50 hover:bg-red-900/70 text-red-200 px-2.5 py-1.5 text-[11px] inline-flex items-center gap-1"
-                    >
-                      <Trash2 size={12} />
-                      <span>Remove</span>
-                    </button>
+                  </div>
+
+                  {/* Full Photo Reference Map + 4-Direction Sliders */}
+                  <div className="flex items-center gap-3 pt-0.5">
+                    <div className="relative w-20 shrink-0 rounded-md overflow-hidden border border-[#5A4531] bg-[#150F09]">
+                      <img
+                        src={src}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full h-auto block opacity-45"
+                      />
+                      <div
+                        className="absolute border-2 border-[#FFBC48] bg-transparent pointer-events-none"
+                        style={{
+                          top: `${crop.top}%`,
+                          right: `${crop.right}%`,
+                          bottom: `${crop.bottom}%`,
+                          left: `${crop.left}%`,
+                          boxShadow: '0 0 0 999px rgba(0, 0, 0, 0.35)',
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex-1 space-y-1.5">
+                      {CROP_SIDES.map(({ side, label }) => (
+                        <div key={side} className="flex items-center gap-2">
+                          <label className="text-[11px] text-[#C8B49E] w-12">
+                            {label}
+                          </label>
+                          <input
+                            type="range"
+                            min={0}
+                            max={45}
+                            value={crop[side]}
+                            onChange={(e) =>
+                              handleUpdateCarouselCrop(idx, side, e.target.value)
+                            }
+                            className="flex-1 accent-[#FFBC48]"
+                          />
+                          <span className="text-[11px] text-[#FFBC48] tabular-nums w-8 text-right">
+                            {crop[side]}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );
