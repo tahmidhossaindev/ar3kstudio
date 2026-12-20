@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CoverCropImage from './CoverCropImage';
 
-// Graduated widths for the 11-line left-edge tick ruler
-const RULER_BARS = [12, 17, 24, 32, 44, 56, 44, 32, 24, 17, 12];
+// Dial ruler geometry: ticks scroll in lockstep with the 3D carousel wheel
+const TICK_INDICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+const TICK_SPACING = 11;
+const TICKS_PER_CARD = 3;
 
 function wrapSignedOffset(diff, total) {
   let d = ((diff % total) + total) % total;
@@ -221,22 +223,31 @@ export default function Carousel3D({ projects, replayKey }) {
           transform: `translate3d(${(1 - uiOpacity) * -14}px, -50%, 0)`,
         }}
       >
-        <div className="flex flex-col gap-[9px] items-start" aria-hidden="true">
-          {RULER_BARS.map((width, idx) => {
-            const isCenter = idx === 5;
-            const distanceFromCenter = Math.abs(idx - 5);
+        <div className="relative w-[56px] h-[122px] overflow-hidden" aria-hidden="true">
+          {TICK_INDICES.map((tick) => {
+            const frac = ((renderIndex * TICKS_PER_CARD) % 1 + 1) % 1;
+            const pos = tick - frac;
+            const dist = Math.abs(pos);
+            if (dist > 5.4) return null;
+            const width = 10 + 46 * Math.exp(-dist * dist * 0.14);
+            const opacity = Math.max(0, 1 - Math.pow(dist / 5.4, 2.2)) * 0.85;
             return (
               <span
-                key={idx}
-                className="block h-[2px] transition-all duration-200"
+                key={tick}
+                className="absolute left-0 top-1/2 block h-[2px] bg-[#A9927A] will-change-transform"
                 style={{
-                  width: `${width}px`,
-                  backgroundColor: isCenter ? '#FFBC48' : '#A9927A',
-                  opacity: isCenter ? 1 : Math.max(0.28, 0.9 - distanceFromCenter * 0.13),
+                  width: `${width.toFixed(1)}px`,
+                  opacity: opacity.toFixed(3),
+                  transform: `translate3d(0, ${(pos * TICK_SPACING - 1).toFixed(2)}px, 0)`,
                 }}
               />
             );
           })}
+          {/* Fixed gold center needle aligned with the active category label */}
+          <span
+            className="absolute left-0 top-1/2 z-10 block h-[2px] w-[56px] -translate-y-1/2 bg-[#FFBC48]"
+            style={{ boxShadow: '0 0 8px rgba(255, 188, 72, 0.45)' }}
+          />
         </div>
 
         <button
