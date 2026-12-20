@@ -4,6 +4,26 @@
     "couples": "IMG_3210.JPG",
     "events": "1000015353.JPG"
   },
+  "coverCrops": {
+    "portraits": {
+      "top": 5,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "couples": {
+      "top": 6,
+      "right": 7,
+      "bottom": 0,
+      "left": 0
+    },
+    "events": {
+      "top": 12,
+      "right": 7,
+      "bottom": 0,
+      "left": 0
+    }
+  },
   "galleries": {
     "portraits": [
       [
@@ -609,25 +629,5 @@
       "filename": "1000015368.JPG",
       "objectPosition": "50% 22%"
     }
-  ],
-  "coverCrops": {
-    "portraits": {
-      "top": 0,
-      "right": 0,
-      "bottom": 0,
-      "left": 0
-    },
-    "couples": {
-      "top": 0,
-      "right": 0,
-      "bottom": 0,
-      "left": 0
-    },
-    "events": {
-      "top": 0,
-      "right": 0,
-      "bottom": 0,
-      "left": 0
-    }
-  }
+  ]
 }
