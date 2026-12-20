@@ -25,7 +25,7 @@ export const STUDIO_INFO = {
   contactHeadline: 'Got a project? Write to us. We read every email ourselves.',
   socials: [
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/ar3k.m/' },
-    { id: 'facebook', label: 'Facebook', href: 'https://facebook.com' },
+    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1ZTnYWi8ML/' },
     { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/ar3k.ii?s=t' },
   ],
 };
