@@ -1,29 +1,23 @@
 import { Link } from 'react-router-dom';
+import CoverCropImage from '../components/CoverCropImage';
 import Footer from '../components/Footer';
-import MediaFrame from '../components/MediaFrame';
 import { CATEGORIES } from '../data/portfolio';
 
-const CARD_LAYOUT = {
+export const WORK_CARD_LAYOUT = {
   portraits: {
     aspect: 'aspect-[3/4]',
+    aspectValue: 3 / 4,
     offset: 'md:mt-0',
   },
   couples: {
     aspect: 'aspect-[4/3]',
+    aspectValue: 4 / 3,
     offset: 'md:mt-16',
   },
   events: {
     aspect: 'aspect-[4/5]',
+    aspectValue: 4 / 5,
     offset: 'md:mt-6',
-  },
-};
-
-// Optional per-photo framing adjustments so off-center covers sit balanced inside /work cards
-// without altering the original gallery image.
-const COVER_FRAME_STYLE = {
-  '1000015353.JPG': {
-    transform: 'scale(1.19)',
-    transformOrigin: '0% 24%',
   },
 };
 
@@ -37,8 +31,9 @@ export default function WorkPage() {
           className="w-full grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 items-start"
         >
           {CATEGORIES.map((category) => {
-            const layout = CARD_LAYOUT[category.slug] || {
+            const layout = WORK_CARD_LAYOUT[category.slug] || {
               aspect: 'aspect-[4/5]',
+              aspectValue: 4 / 5,
               offset: '',
             };
 
@@ -51,16 +46,14 @@ export default function WorkPage() {
                 <div
                   className={`relative overflow-hidden rounded-lg ${layout.aspect} bg-[#150F09] border border-white/10`}
                 >
-                  <div
-                    className="w-full h-full"
-                    style={COVER_FRAME_STYLE[category.cover.filename]}
-                  >
-                    <MediaFrame
-                      media={category.cover}
-                      className="w-full h-full"
-                      imgClassName="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
+                  <CoverCropImage
+                    src={category.cover.src}
+                    alt={category.cover.alt}
+                    crop={category.cover.crop}
+                    containerAspect={layout.aspectValue}
+                    initialRatio={category.cover.ratio}
+                    imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
                   <div className="pointer-events-none absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300" />
                 </div>
 

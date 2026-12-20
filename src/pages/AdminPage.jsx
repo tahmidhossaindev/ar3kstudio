@@ -10,15 +10,25 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-react';
+import CoverCropImage, {
+  DEFAULT_COVER_CROP,
+  normalizeCoverCrop,
+} from '../components/CoverCropImage';
 import initialManifest from '../data/media.json';
 import { CATEGORY_META, buildImageUrl } from '../data/portfolio';
 import { optimizePhotoForWeb } from '../utils/imageOptimizer';
+import { WORK_CARD_LAYOUT } from './WorkPage';
 
 const FOLDER_BY_SLUG = Object.fromEntries(CATEGORY_META.map((c) => [c.slug, c.folder]));
 
 function cloneManifest(m) {
   return {
     covers: { ...(m.covers || {}) },
+    coverCrops: {
+      portraits: normalizeCoverCrop(m.coverCrops?.portraits),
+      couples: normalizeCoverCrop(m.coverCrops?.couples),
+      events: normalizeCoverCrop(m.coverCrops?.events),
+    },
     galleries: {
       portraits: [...(m.galleries?.portraits || [])],
       couples: [...(m.galleries?.couples || [])],
@@ -190,14 +200,17 @@ export default function AdminPage() {
         ([name]) => name !== filename
       );
       const nextCovers = { ...prev.covers };
+      const nextCoverCrops = { ...prev.coverCrops };
       if (nextCovers[slug] === filename) {
         nextCovers[slug] = remainingGallery[0]?.[0] || '';
+        nextCoverCrops[slug] = { ...DEFAULT_COVER_CROP };
       }
       const nextCarousel = prev.carousel.filter(
         (c) => !(c.categorySlug === slug && c.filename === filename)
       );
       return {
         covers: nextCovers,
+        coverCrops: nextCoverCrops,
         galleries: { ...prev.galleries, [slug]: remainingGallery },
         carousel: nextCarousel,
       };
@@ -208,6 +221,44 @@ export default function AdminPage() {
     setDraft((prev) => ({
       ...prev,
       covers: { ...prev.covers, [slug]: filename },
+      coverCrops: {
+        ...prev.coverCrops,
+        [slug]: { ...DEFAULT_COVER_CROP },
+      },
+    }));
+  };
+
+  const handleUpdateCoverCrop = (slug, side, rawValue) => {
+    const val = Math.max(0, Math.min(45, Number(rawValue) || 0));
+    setDraft((prev) => {
+      const current = normalizeCoverCrop(prev.coverCrops?.[slug]);
+      const updated = { ...current, [side]: val };
+      if (side === 'left' && updated.left + updated.right > 80) {
+        updated.left = 80 - updated.right;
+      } else if (side === 'right' && updated.left + updated.right > 80) {
+        updated.right = 80 - updated.left;
+      } else if (side === 'top' && updated.top + updated.bottom > 80) {
+        updated.top = 80 - updated.bottom;
+      } else if (side === 'bottom' && updated.top + updated.bottom > 80) {
+        updated.bottom = 80 - updated.top;
+      }
+      return {
+        ...prev,
+        coverCrops: {
+          ...prev.coverCrops,
+          [slug]: updated,
+        },
+      };
+    });
+  };
+
+  const handleResetCoverCrop = (slug) => {
+    setDraft((prev) => ({
+      ...prev,
+      coverCrops: {
+        ...prev.coverCrops,
+        [slug]: { ...DEFAULT_COVER_CROP },
+      },
     }));
   };
 
@@ -439,7 +490,10 @@ export default function AdminPage() {
   }
 
   const activeMeta = CATEGORY_META.find((c) => c.slug === activeTab);
-  const activeGallery = activeTab !== 'carousel' ? draft.galleries[activeTab] || [] : [];
+  const activeGallery =
+    activeTab !== 'carousel' && activeTab !== 'covers'
+      ? draft.galleries[activeTab] || []
+      : [];
   const addedCount = Object.keys(pendingUploads).length;
   const removedCount = pendingDeletions.length;
 
@@ -535,6 +589,18 @@ export default function AdminPage() {
 
         <button
           type="button"
+          onClick={() => setActiveTab('covers')}
+          className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+            activeTab === 'covers'
+              ? 'bg-[#FFBC48] text-[#1D150D] font-semibold'
+              : 'liquid-glass text-[#DFCEBC] hover:text-white'
+          }`}
+        >
+          Work Covers (3)
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab('carousel')}
           className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
             activeTab === 'carousel'
@@ -547,7 +613,7 @@ export default function AdminPage() {
       </div>
 
       {/* Category Gallery Manager */}
-      {activeTab !== 'carousel' && activeMeta && (
+      {activeTab !== 'carousel' && activeTab !== 'covers' && activeMeta && (
         <div className="space-y-6">
           {/* Multi-file Dropzone */}
           <div
@@ -666,6 +732,134 @@ export default function AdminPage() {
                       <Trash2 size={13} />
                     </button>
                   </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Work Page Covers — 4-Direction Crop Editor */}
+      {activeTab === 'covers' && (
+        <div className="space-y-4">
+          <div className="liquid-glass rounded-2xl p-4 text-xs text-[#C8B49E] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Trim any of the 4 sides (Top, Right, Bottom, Left) to center each category cover exactly how it will appear on the Work page.
+            </span>
+            <span className="text-[#FFBC48] font-medium">
+              Live 1:1 Work card preview
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            {CATEGORY_META.map((cat) => {
+              const filename = draft.covers[cat.slug];
+              const galleryEntry = (draft.galleries[cat.slug] || []).find(
+                ([name]) => name === filename
+              );
+              const imgRatio = galleryEntry?.[1] || 1;
+              const layout = WORK_CARD_LAYOUT[cat.slug] || {
+                aspect: 'aspect-[4/5]',
+                aspectValue: 4 / 5,
+              };
+              const crop = normalizeCoverCrop(draft.coverCrops?.[cat.slug]);
+              const isCropped =
+                crop.top > 0 || crop.right > 0 || crop.bottom > 0 || crop.left > 0;
+              const src = filename ? resolveThumbUrl(cat.slug, filename) : '';
+
+              return (
+                <div
+                  key={cat.slug}
+                  className="liquid-glass rounded-2xl p-4 space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="font-editorial italic text-2xl text-white">
+                        {cat.title}
+                      </h2>
+                      <div className="text-[11px] text-[#A9927A] truncate max-w-[180px]">
+                        {filename || 'No cover selected'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleResetCoverCrop(cat.slug)}
+                      disabled={!isCropped}
+                      className="rounded-lg border border-[#5A4531] hover:border-[#FFBC48]/60 px-2.5 py-1.5 text-[11px] text-[#C8B49E] hover:text-white disabled:opacity-35 inline-flex items-center gap-1"
+                    >
+                      <RotateCcw size={11} />
+                      <span>Reset</span>
+                    </button>
+                  </div>
+
+                  {/* Exact /work Card Live Preview */}
+                  <div className="rounded-xl bg-[#1A130C]/60 border border-white/10 p-2 pb-3">
+                    <div
+                      className={`relative overflow-hidden rounded-lg ${layout.aspect} bg-[#150F09] border border-white/10`}
+                    >
+                      {src && (
+                        <CoverCropImage
+                          src={src}
+                          alt={`${cat.title} cover preview`}
+                          crop={crop}
+                          containerAspect={layout.aspectValue}
+                          initialRatio={imgRatio}
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Full Photo Reference Map with Active 4-Way Crop Frame */}
+                  {src && (
+                    <div className="flex items-center gap-3 pt-1">
+                      <div className="relative w-20 shrink-0 rounded-md overflow-hidden border border-[#5A4531] bg-[#150F09]">
+                        <img
+                          src={src}
+                          alt=""
+                          aria-hidden="true"
+                          className="w-full h-auto block opacity-45"
+                        />
+                        <div
+                          className="absolute border-2 border-[#FFBC48] bg-transparent pointer-events-none"
+                          style={{
+                            top: `${crop.top}%`,
+                            right: `${crop.right}%`,
+                            bottom: `${crop.bottom}%`,
+                            left: `${crop.left}%`,
+                            boxShadow: '0 0 0 999px rgba(0, 0, 0, 0.35)',
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex-1 space-y-2">
+                        {[
+                          { side: 'top', label: 'Top' },
+                          { side: 'right', label: 'Right' },
+                          { side: 'bottom', label: 'Bottom' },
+                          { side: 'left', label: 'Left' },
+                        ].map(({ side, label }) => (
+                          <div key={side} className="flex items-center gap-2">
+                            <label className="text-[11px] text-[#C8B49E] w-12">
+                              {label}
+                            </label>
+                            <input
+                              type="range"
+                              min={0}
+                              max={45}
+                              value={crop[side]}
+                              onChange={(e) =>
+                                handleUpdateCoverCrop(cat.slug, side, e.target.value)
+                              }
+                              className="flex-1 accent-[#FFBC48]"
+                            />
+                            <span className="text-[11px] text-[#FFBC48] tabular-nums w-8 text-right">
+                              {crop[side]}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

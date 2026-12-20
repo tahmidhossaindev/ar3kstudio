@@ -76,6 +76,13 @@ export function buildPortfolioData(manifest = mediaManifest) {
     const entries = manifest.galleries?.[meta.slug] || [];
     const fallbackCover = entries[0]?.[0] || '';
     const coverFilename = manifest.covers?.[meta.slug] || fallbackCover;
+    const coverEntry = entries.find(([name]) => name === coverFilename);
+    const coverCrop = manifest.coverCrops?.[meta.slug] || {
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+    };
 
     return {
       slug: meta.slug,
@@ -87,6 +94,8 @@ export function buildPortfolioData(manifest = mediaManifest) {
         src: coverFilename ? buildImageUrl(meta.folder, coverFilename) : '',
         alt: `${meta.title} cover — ${coverFilename}`,
         filename: coverFilename,
+        ratio: coverEntry?.[1] || 1,
+        crop: coverCrop,
       },
       gallery: buildGallery(meta.folder, meta.title, meta.prefix, entries),
     };

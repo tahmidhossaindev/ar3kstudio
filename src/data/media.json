@@ -609,5 +609,25 @@
       "filename": "1000015368.JPG",
       "objectPosition": "50% 22%"
     }
-  ]
+  ],
+  "coverCrops": {
+    "portraits": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "couples": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "events": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    }
+  }
 }
