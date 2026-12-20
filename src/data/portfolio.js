@@ -10,7 +10,7 @@ export const STUDIO_INFO = {
   location: 'Dhaka, Bangladesh',
   timezone: 'Asia/Dhaka',
   gmtLabel: 'GMT+6',
-  email: 'ar3k26@gmail.com',
+  email: 'ar3kstudio@gmail.com',
   phone: '+880 1700-000000',
   availability: 'Q1 / Q2 — 2 slots open',
   replyTime: 'Within 24 hours',
@@ -189,7 +189,7 @@ export const ABOUT_DATA = {
 export const IMPRINT_ROWS = [
   { label: 'Site owner', value: 'AR3K Studio' },
   { label: 'Location', value: 'Dhaka, Bangladesh' },
-  { label: 'Email', value: 'ar3k26@gmail.com' },
+  { label: 'Email', value: 'ar3kstudio@gmail.com' },
   { label: 'Responsible for content', value: 'AR3K Studio' },
   { label: 'Images & video', value: 'All studio photography and motion assets © 2026 AR3K Studio' },
 ];

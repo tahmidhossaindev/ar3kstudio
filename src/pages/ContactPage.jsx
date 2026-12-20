@@ -24,7 +24,7 @@ export default function ContactPage() {
 
   const web3FormsKey =
     import.meta.env.VITE_WEB3FORMS_KEY ||
-    'c6c54997-44de-41a5-accf-b4b19b1c5f1e';
+    '64d0b013-4226-4bec-9901-58d8d7430356';
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
