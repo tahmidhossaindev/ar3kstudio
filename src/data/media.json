@@ -2,7 +2,7 @@
   "covers": {
     "portraits": "IMG_3168.JPG",
     "couples": "IMG_3210.JPG",
-    "events": "IMG_0777.JPG"
+    "events": "1000015353.JPG"
   },
   "galleries": {
     "portraits": [
@@ -532,22 +532,12 @@
     {
       "categorySlug": "portraits",
       "filename": "IMG_3270.JPG",
-      "objectPosition": "50% 30%"
-    },
-    {
-      "categorySlug": "events",
-      "filename": "IMG_0343.JPG",
-      "objectPosition": "50% 24%"
+      "objectPosition": "50% 91%"
     },
     {
       "categorySlug": "couples",
       "filename": "IMG_3118.JPG",
       "objectPosition": "50% 30%"
-    },
-    {
-      "categorySlug": "events",
-      "filename": "IMG_2635.JPG",
-      "objectPosition": "50% 40%"
     },
     {
       "categorySlug": "portraits",
@@ -577,7 +567,7 @@
     {
       "categorySlug": "events",
       "filename": "IMG_9183.JPG",
-      "objectPosition": "50% 42%"
+      "objectPosition": "50% 53%"
     },
     {
       "categorySlug": "couples",
@@ -607,6 +597,16 @@
     {
       "categorySlug": "events",
       "filename": "IMG_9928.JPG",
+      "objectPosition": "50% 22%"
+    },
+    {
+      "categorySlug": "events",
+      "filename": "1000015352.JPG",
+      "objectPosition": "50% 22%"
+    },
+    {
+      "categorySlug": "events",
+      "filename": "1000015368.JPG",
       "objectPosition": "50% 22%"
     }
   ]
