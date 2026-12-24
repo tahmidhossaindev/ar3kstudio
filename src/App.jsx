@@ -23,6 +23,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/work" element={<WorkPage />} />
           <Route path="/work/:category" element={<CategoryPage />} />
+          <Route path="/work/:category/:photo" element={<CategoryPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/imprint" element={<ImprintPage />} />
           <Route path="/admin" element={<AdminPage />} />

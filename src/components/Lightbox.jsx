@@ -31,6 +31,7 @@ export default function Lightbox({
   favorites,
   onToggleFavorite,
   onFeedback,
+  shareUrl,
 }) {
   const [slideshowPlaying, setSlideshowPlaying] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
@@ -53,6 +54,8 @@ export default function Lightbox({
   const panStartRef = useRef(null);
   const pinchRef = useRef(null);
   const lastTapRef = useRef(0);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
 
   const item = items[activeIndex];
   const isFav = Boolean(favorites?.[item?.id]);
@@ -177,7 +180,7 @@ export default function Lightbox({
     if (!slideshowPlaying) return;
     const timer = setInterval(() => {
       setSlideDir(1);
-      onChangeIndex((prev) => (prev + 1) % items.length);
+      onChangeIndex((activeIndexRef.current + 1) % items.length);
     }, 1500);
     return () => clearInterval(timer);
   }, [slideshowPlaying, items.length, onChangeIndex]);
@@ -439,6 +442,7 @@ export default function Lightbox({
           </button>
 
           <ShareMenu
+            url={shareUrl}
             title="AR3K Studio"
             onFeedback={onFeedback}
             iconSize={16}

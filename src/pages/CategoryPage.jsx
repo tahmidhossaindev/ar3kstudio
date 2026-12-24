@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Heart, Play } from 'lucide-react';
 import Footer from '../components/Footer';
 import Lightbox from '../components/Lightbox';
@@ -65,8 +65,17 @@ function buildMobileRows(items) {
   return { rows, ordered };
 }
 
+function getPhotoSlug(filename = '') {
+  return filename.replace(/\.[^.]+$/, '');
+}
+
+function buildPhotoPath(categorySlug, filename) {
+  return `/work/${categorySlug}/${encodeURIComponent(getPhotoSlug(filename))}`;
+}
+
 export default function CategoryPage() {
-  const { category } = useParams();
+  const { category, photo } = useParams();
+  const navigate = useNavigate();
   const activeCategory =
     CATEGORIES.find((c) => c.slug === category) || CATEGORIES[0];
   const items = useMemo(
@@ -74,17 +83,71 @@ export default function CategoryPage() {
     [activeCategory]
   );
 
-  const [zoomState, setZoomState] = useState(null);
+  const [zoomOrder, setZoomOrder] = useState(null); // 'desktop' | 'mobile' | null
   const [favorites, setFavorites] = useState({});
   const [toast, setToast] = useState('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setZoomState(null);
+    setZoomOrder(null);
   }, [category]);
 
   const rows = useMemo(() => buildJustifiedRows(items, 4.1), [items]);
   const mobileGallery = useMemo(() => buildMobileRows(items), [items]);
+
+  // Resolve the active Lightbox photo list & index directly from the URL `:photo` param
+  const activeList = useMemo(() => {
+    if (zoomOrder === 'mobile') return mobileGallery.ordered;
+    if (zoomOrder === 'desktop') return items;
+    const isMobileViewport =
+      typeof window !== 'undefined' && window.innerWidth < 768;
+    return isMobileViewport ? mobileGallery.ordered : items;
+  }, [zoomOrder, items, mobileGallery.ordered]);
+
+  const activePhotoIndex = useMemo(() => {
+    if (!photo) return -1;
+    let decoded = photo;
+    try {
+      decoded = decodeURIComponent(photo);
+    } catch {
+      decoded = photo;
+    }
+    const target = decoded.toLowerCase();
+    return activeList.findIndex(
+      (entry) =>
+        (entry.filename || '').toLowerCase() === target ||
+        getPhotoSlug(entry.filename).toLowerCase() === target
+    );
+  }, [photo, activeList]);
+
+  const openPhoto = (item, order) => {
+    setZoomOrder(order);
+    navigate(buildPhotoPath(activeCategory.slug, item.filename));
+  };
+
+  const handleChangePhotoIndex = useCallback(
+    (nextIdx) => {
+      const nextItem = activeList[nextIdx];
+      if (!nextItem) return;
+      navigate(buildPhotoPath(activeCategory.slug, nextItem.filename), {
+        replace: true,
+      });
+    },
+    [activeList, activeCategory.slug, navigate]
+  );
+
+  const handleCloseLightbox = useCallback(() => {
+    setZoomOrder(null);
+    navigate(`/work/${activeCategory.slug}`, { replace: true });
+  }, [activeCategory.slug, navigate]);
+
+  const activeShareUrl =
+    activePhotoIndex >= 0 && activeList[activePhotoIndex] && typeof window !== 'undefined'
+      ? `${window.location.origin}${buildPhotoPath(
+          activeCategory.slug,
+          activeList[activePhotoIndex].filename
+        )}`
+      : undefined;
 
   const toggleFavorite = (id) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -92,7 +155,7 @@ export default function CategoryPage() {
 
   const showToast = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 2000);
+    setTimeout(() => setToast(''), 3500);
   };
 
   const hasAnyFav = items.some((i) => favorites[i.id]);
@@ -164,7 +227,7 @@ export default function CategoryPage() {
 
               <button
                 type="button"
-                onClick={() => setZoomState({ items, index: 0 })}
+                onClick={() => items[0] && openPhoto(items[0], 'desktop')}
                 aria-label="Open slideshow"
                 className="nav-bouncy p-1 hover:text-[#FFBC48]"
               >
@@ -182,7 +245,7 @@ export default function CategoryPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setZoomState({ items, index: item.flatIndex })}
+                  onClick={() => openPhoto(item, 'desktop')}
                   onContextMenu={(e) => e.preventDefault()}
                   aria-label={`View ${item.filename || item.alt}`}
                   style={{
@@ -222,12 +285,7 @@ export default function CategoryPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() =>
-                    setZoomState({
-                      items: mobileGallery.ordered,
-                      index: item.mobileIndex,
-                    })
-                  }
+                  onClick={() => openPhoto(item, 'mobile')}
                   onContextMenu={(e) => e.preventDefault()}
                   aria-label={`View ${item.filename || item.alt}`}
                   style={{ aspectRatio: `${item.ratio || 1} / 1` }}
@@ -251,17 +309,16 @@ export default function CategoryPage() {
         </div>
       )}
 
-      {zoomState !== null && (
+      {activePhotoIndex >= 0 && (
         <Lightbox
-          items={zoomState.items}
-          activeIndex={zoomState.index}
-          onClose={() => setZoomState(null)}
-          onChangeIndex={(nextIdx) =>
-            setZoomState((prev) => (prev ? { ...prev, index: nextIdx } : null))
-          }
+          items={activeList}
+          activeIndex={activePhotoIndex}
+          onClose={handleCloseLightbox}
+          onChangeIndex={handleChangePhotoIndex}
           favorites={favorites}
           onToggleFavorite={toggleFavorite}
           onFeedback={showToast}
+          shareUrl={activeShareUrl}
         />
       )}
 

@@ -110,8 +110,25 @@ export default function ShareMenu({
 
   const handleInstagram = async () => {
     const shareUrl = getShareUrl();
+    const isMobile =
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // On mobile, Web Share API opens the real native sheet with Instagram Direct / Stories
+    if (isMobile && typeof navigator.share === 'function') {
+      setOpen(false);
+      try {
+        await navigator.share({ title, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        // Fall through to clipboard + inbox fallback if share sheet fails
+      }
+    }
+
+    // Instagram has no web URL that pre-fills a DM, so copy the link and open DMs
     await copyText(shareUrl);
-    onFeedback?.('Link copied — paste in Instagram DM');
+    onFeedback?.('Link copied! Pick a chat on Instagram & paste it');
     window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
     setOpen(false);
   };
