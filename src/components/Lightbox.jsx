@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Heart, Pause, Play, Share2, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, Heart, Pause, Play, ZoomIn, ZoomOut } from 'lucide-react';
+import ShareMenu from './ShareMenu';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -29,7 +30,7 @@ export default function Lightbox({
   onChangeIndex,
   favorites,
   onToggleFavorite,
-  onShare,
+  onFeedback,
 }) {
   const [slideshowPlaying, setSlideshowPlaying] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
@@ -437,14 +438,14 @@ export default function Lightbox({
             />
           </button>
 
-          <button
-            type="button"
-            onClick={() => onShare?.(item)}
-            aria-label="Share photo"
-            className="min-w-[34px] sm:min-w-[38px] min-h-[38px] inline-flex items-center justify-center hover:text-[#FFBC48] transition-colors"
-          >
-            <Share2 size={16} strokeWidth={1.6} />
-          </button>
+          <ShareMenu
+            title="AR3K Studio"
+            onFeedback={onFeedback}
+            iconSize={16}
+            strokeWidth={1.6}
+            ariaLabel="Share photo"
+            buttonClassName="min-w-[34px] sm:min-w-[38px] min-h-[38px] inline-flex items-center justify-center hover:text-[#FFBC48] transition-colors"
+          />
 
           <button
             type="button"

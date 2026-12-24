@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Heart, Play, Share2 } from 'lucide-react';
+import { ArrowLeft, Heart, Play } from 'lucide-react';
 import Footer from '../components/Footer';
 import Lightbox from '../components/Lightbox';
 import MediaFrame from '../components/MediaFrame';
+import ShareMenu from '../components/ShareMenu';
 import { CATEGORIES, STUDIO_INFO, shuffleItems } from '../data/portfolio';
 
 function buildJustifiedRows(items, targetRatioSum = 4.2) {
@@ -94,16 +95,6 @@ export default function CategoryPage() {
     setTimeout(() => setToast(''), 2000);
   };
 
-  const handleShare = async () => {
-    const url = window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('Gallery link copied');
-    } catch {
-      showToast('Link ready to share');
-    }
-  };
-
   const hasAnyFav = items.some((i) => favorites[i.id]);
 
   return (
@@ -162,14 +153,14 @@ export default function CategoryPage() {
                 />
               </button>
 
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share gallery"
-                className="nav-bouncy p-1 hover:text-[#FFBC48]"
-              >
-                <Share2 size={16} strokeWidth={1.5} />
-              </button>
+              <ShareMenu
+                title={`AR3K Studio — ${activeCategory.title}`}
+                onFeedback={showToast}
+                iconSize={16}
+                strokeWidth={1.5}
+                ariaLabel="Share gallery"
+                buttonClassName="nav-bouncy p-1 hover:text-[#FFBC48]"
+              />
 
               <button
                 type="button"
@@ -255,7 +246,7 @@ export default function CategoryPage() {
       </main>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#FFBC48] text-[#2D2115] font-medium text-xs px-4 py-2">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[130] rounded-full bg-[#FFBC48] text-[#2D2115] font-medium text-xs px-4 py-2 shadow-lg">
           {toast}
         </div>
       )}
@@ -270,7 +261,7 @@ export default function CategoryPage() {
           }
           favorites={favorites}
           onToggleFavorite={toggleFavorite}
-          onShare={handleShare}
+          onFeedback={showToast}
         />
       )}
 
